@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stareo"
+dynamic = ["version"]
+description = "Reference pipeline for Stareo's 3D-printable autostereograms"
+readme = "README.md"
+license = "MIT AND AGPL-3.0-only"
+license-files = ["LICENSE", "LICENSE.AGPL-3.0-only.txt"]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "Pillow>=9.0",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/Mementoria/stareo"
+Source = "https://github.com/Mementoria/stareo/tree/main/python"
+Issues = "https://github.com/Mementoria/stareo/issues"
+
+[project.scripts]
+stareo = "stareo.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "stareo.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+stareo = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: builds a whole print or solves a whole picture, which takes up to a minute",
+]

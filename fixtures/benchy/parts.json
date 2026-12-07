@@ -1,0 +1,37 @@
+{
+ "files": [
+  {
+   "file": "benchy-atlas.svg",
+   "orientation_marker": false,
+   "part_volumes_mm3": [
+    24659.3618,
+    3190.7347,
+    2119.7808,
+    1113.5102,
+    4510.588
+   ],
+   "rectangles": 10637,
+   "total_volume_mm3": 35593.9756
+  },
+  {
+   "file": "benchy-with-marker.svg",
+   "orientation_marker": true,
+   "part_volumes_mm3": [
+    24659.3618,
+    3190.7347,
+    2119.7808,
+    1113.5102,
+    4524.1805
+   ],
+   "rectangles": 10640,
+   "total_volume_mm3": 35607.568
+  }
+ ],
+ "parts": [
+  "Color 1 (green)",
+  "Color 2 (red)",
+  "Color 3 (orange)",
+  "Color 4 (yellow)",
+  "Color 5 (white)"
+ ]
+}

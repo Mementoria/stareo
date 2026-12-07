@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="890.00000mm" height="290.00000mm" viewBox="0 0 890.00000 290.00000">
+<desc>{"app": "Stareo Python reference", "app_version": "0.1.0", "eye_mm": 63.36, "format": "stareo-atlas", "grid_mm": 0.02, "panel_mm": [290.0, 290.0], "picture_mm": [290.0, 288.0], "seed": 0, "tone_levels": 1, "version": 2}</desc>
+<g id="panel" fill="black">
+<rect x="0.00000" y="0.00000" width="290.00000" height="290.00000"/>
+</g>
+<g id="trim" fill="black">
+<rect x="300.03000" y="288.03000" width="289.94000" height="1.94000"/>
+</g>
+<g id="tone-0" fill="black">
+<rect x="600.03000" y="0.03000" width="289.94000" height="289.94000"/>
+</g>
+</svg>

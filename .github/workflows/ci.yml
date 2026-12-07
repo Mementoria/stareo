@@ -1,0 +1,204 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a pull request cancels its older run. Each push to main runs on its own.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python ${{ matrix.python-version }}, ${{ matrix.dependencies }} dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: '3.10'
+            dependencies: oldest
+          - python-version: '3.14'
+            dependencies: newest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: python/pyproject.toml
+      - name: Install the oldest supported dependencies
+        if: matrix.dependencies == 'oldest'
+        # The lower bounds in python/pyproject.toml.
+        run: python -m pip install 'numpy==1.24.*' 'Pillow==9.0.*' 'scipy==1.10.*' 'pytest==8.0.*'
+      - name: Install the Python reference
+        run: python -m pip install -e 'python[test]'
+      - name: Run its tests
+        working-directory: python
+        run: python -m pytest -q
+
+  customizer:
+    name: Customizer, OpenSCAD ${{ matrix.openscad }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The two official development images closest to MakerWorld's OpenSCAD,
+        # pinned by digest (see "Build and deploy" in docs/design.md).
+        include:
+          - openscad: '2025.09.22'
+            image: openscad/openscad:dev.2025-09-22@sha256:99b04cec29cf9af3d757ed07dd6fec00d5d1c1f5a8e52353d917507ec92be9cb
+          - openscad: '2026.01.19'
+            image: openscad/openscad:dev.2026-01-19@sha256:0af06bc2aa7a45d18b01a23cfb9dae6dddcd9542611e7be50edea6beb3b52fa7
+    env:
+      # The tests and checks run OpenSCAD from the image through this wrapper.
+      OPENSCAD_IMAGE: ${{ matrix.image }}
+      OPENSCAD: ${{ github.workspace }}/customizer/tools/openscad-docker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: python/pyproject.toml
+      - name: Pull the OpenSCAD image
+        run: docker pull "$OPENSCAD_IMAGE"
+      - name: Install the Python reference and pytest
+        run: python -m pip install -e 'python[test]'
+      - name: Check the .scad files against MakerWorld's limits
+        run: python customizer/tools/lint.py
+      - name: Run the customizer tests
+        run: python -m pytest -q customizer/tests
+      - name: Run the platform check's local check
+        run: python customizer/platform-check/check_parts.py -v
+      - name: Time the renders
+        run: python customizer/tools/render_times.py
+
+  licensing:
+    name: Licensing and secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # gitleaks scans the whole history.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Install REUSE and pytest
+        # Pinned with their dependencies, by hash (see .github/requirements-licensing.in).
+        run: python -m pip install --require-hashes -r .github/requirements-licensing.txt
+      - name: Check every file's license with REUSE
+        run: reuse lint
+      - name: Test the repository's checks
+        run: python -m pytest -q .github/scripts
+      - name: Check for personal paths, host names and email addresses
+        env:
+          # Private names to look for, one per line, kept in a secret. Fork pull requests don't get it.
+          PRIVATE_WORDS: >-
+            ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+            && secrets.PRIVATE_WORDS || '' }}
+        run: python .github/scripts/check_personal_paths.py --private-words-env PRIVATE_WORDS
+      - name: Check that no local working files are committed
+        run: python .github/scripts/check_local_files.py
+      - name: Prepare gitleaks
+        run: |
+          # Dependabot updates the image's pinned digest in this Dockerfile.
+          docker build --quiet --tag stareo-gitleaks .github/gitleaks
+          # gitleaks' default rules only, whatever .gitleaks.toml the repository holds.
+          printf '[extend]\nuseDefault = true\n' > "$RUNNER_TEMP/gitleaks.toml"
+      - name: Scan the history for secrets with gitleaks
+        run: |
+          # gitleaks reads .gitleaksignore from the repository whatever its options say.
+          if [ -e .gitleaksignore ]; then
+            echo '::error::.gitleaksignore would hide gitleaks findings; remove it.'
+            exit 1
+          fi
+          # Run as the runner's user, who owns the checkout, so git trusts it. A
+          # gitleaks:allow comment doesn't hide a line, and zip and tar files are opened.
+          log="$RUNNER_TEMP/gitleaks.log"
+          status=0
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP/gitleaks.toml:/gitleaks.toml:ro" \
+            stareo-gitleaks git --config /gitleaks.toml --ignore-gitleaks-allow --max-archive-depth 2 \
+            --redact --exit-code 1 --no-banner --no-color /repo > "$log" 2>&1 || status=$?
+          cat "$log"
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          # gitleaks exits with status 0 when git itself fails, so check its log too.
+          if grep -Eq ' (ERR|FTL) ' "$log" || ! grep -Eq ' [1-9][0-9]* commits scanned' "$log"; then
+            echo '::error::gitleaks did not scan the history; see its log above.'
+            exit 1
+          fi
+      - name: Scan the 3MF projects in the history for secrets
+        run: |
+          # A 3MF project is a zip file that gitleaks doesn't open, so its files are taken out first.
+          out="$RUNNER_TEMP/3mf"
+          python .github/scripts/extract_3mf.py "$out"
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -v "$out:/scan:ro" -v "$RUNNER_TEMP/gitleaks.toml:/gitleaks.toml:ro" \
+            stareo-gitleaks dir --config /gitleaks.toml --ignore-gitleaks-allow --max-archive-depth 2 \
+            --redact --exit-code 1 --no-banner --no-color /scan
+
+  commits:
+    name: Commit checks
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The checks read every commit of the pull request.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check each commit's sign-off, email addresses, files and added lines
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          AUTHOR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          # A branch of this repository counts as a maintainer's, whatever the author association says.
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          # As in the licensing job. Fork pull requests don't get the secret.
+          PRIVATE_WORDS: >-
+            ${{ github.event.pull_request.head.repo.full_name == github.repository && secrets.PRIVATE_WORDS || '' }}
+        run: python3 .github/scripts/check_commits.py --private-words-env PRIVATE_WORDS "$BASE_SHA" "$HEAD_SHA"
+
+  ci-passed:
+    name: CI passed
+    # The one check that branch protection requires. It runs whatever happens to
+    # the jobs it needs, because a skipped required check would count as passing.
+    if: always()
+    needs: [python, customizer, licensing, commits]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Check that every job passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          # The commit checks run on pull requests only, so they may be skipped on other events.
+          failed="$(jq -r --arg event "$EVENT" 'to_entries[]
+            | select(.value.result != "success")
+            | select(.key != "commits" or $event == "pull_request" or .value.result != "skipped")
+            | "::error::Job \(.key): \(.value.result)"' <<< "$NEEDS")"
+          if [ -n "$failed" ]; then
+            echo "$failed"
+            exit 1
+          fi
+          echo 'Every job passed.'

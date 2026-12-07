@@ -1,0 +1,12 @@
+{
+ "description": "SHA-256 of each printed pattern that this package rebuilds, as the September 2026 prototype made it: rows of [start, end, level] with boundaries rounded to 0.00001 mm, as compact JSON.",
+ "patterns": {
+  "benchy-drawn-opposite": "f8d59942b880fe55b13ba8a8830e6f656d7ec3f37d57bbc95a0c2dbb7b79af51",
+  "benchy-model": "513167b6dd33e6fcba2cb6aff640452476e90ca8378d78feadab6a69306aa5ae",
+  "sphere": "6913f90828185c3edc8a515580c0aa35a2a68449aee96096880ee7b80a253fcc",
+  "sphere-reversed": "90923f96d7520b9485b844175f9673a37bfec575e509770d0cfc43837bde3453",
+  "spiral": "b71232df6cef440014f671efe69a382d616d14aa6969448d7d4c573b00ce6848",
+  "sunset-benchy": "134d4083ab5151098ebff6b0b5bca6721d4aa7203102436ec6a474aed1aaa211",
+  "sunset-benchy-four-color": "219b6b8e2ca1d08b81d6c9fed93c4a22d5e577184c31a8f7e1187c8930f1e4fa"
+ }
+}

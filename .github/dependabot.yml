@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # A new release waits 7 days before Dependabot proposes it, so that a broken
+  # or hijacked release is likely to be caught and pulled first.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # The tools of the "Licensing and secrets" job, pinned by hash in
+  # requirements-licensing.txt.
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  # The gitleaks image. The OpenSCAD images in ci.yml stay as they are: they are
+  # the closest official images to MakerWorld's OpenSCAD and change by hand
+  # (see customizer/README.md).
+  - package-ecosystem: docker
+    directory: /.github/gitleaks
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

@@ -1,0 +1,76 @@
+version = 1
+SPDX-PackageName = "Stareo"
+SPDX-PackageDownloadLocation = "https://github.com/Mementoria/stareo"
+
+# The last annotation that matches a file wins. A copyright line inside a file,
+# or in a <file>.license file next to it, replaces the copyright given here.
+
+# Everything defaults to MIT: code, the customizer's .scad files, documentation,
+# configuration, and the web app's own images.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Marc Chametzky"
+SPDX-License-Identifier = "MIT"
+
+# Print files are CC BY-NC-SA 4.0: 3MF projects, 3D model files, sample SVGs,
+# the platform check's Benchy SVG, and photos of prints. A Bambu Studio project
+# 3MF also holds AGPL-3.0-only printer settings (see the next annotation), so a
+# committed one needs its own annotation below, with precedence = "aggregate",
+# Bambu Lab as a copyright holder and "CC-BY-NC-SA-4.0 AND AGPL-3.0-only" as its
+# license. With "aggregate", a .license file's copyright adds to Bambu Lab's.
+[[annotations]]
+path = [
+  "**/*.3mf",
+  "**/*.3MF",
+  "**/*.stl",
+  "**/*.STL",
+  "**/*.obj",
+  "**/*.OBJ",
+  "**/*.step",
+  "**/*.STEP",
+  "**/samples/**",
+  "customizer/platform-check/*.svg",
+  "docs/photos/**",
+  "makerworld/photos/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Marc Chametzky"
+SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
+
+# The Bambu Studio project settings saved with the Sunset Benchy listing's 3MF,
+# which the Python reference keeps byte for byte to rebuild that 3MF. Bambu
+# Studio 02.08.02.61 wrote them from Bambu Lab's system presets "Bambu Lab X2D
+# 0.4 nozzle" (with its G-code), "0.24mm Standard @BBL X2D" and "Bambu PLA
+# Basic @BBL X2D 0.4 nozzle" and from Bambu Studio's built-in defaults, so the
+# file keeps Bambu Studio's license. Changed for the listing, published on
+# 23 September 2026: nine process settings (bridge_angle 0 to 180,
+# enable_arc_fitting 1 to 0, infill_direction 45 to 0, sparse_infill_density,
+# skin_infill_density and skeleton_infill_density 15% to 100%,
+# sparse_infill_pattern grid to alignedrectilinear, wall_generator classic to
+# arachne, wall_loops 2 to 1). The filament colors, nozzle assignment, flush
+# volumes and prime tower position are the project's own values, not changes
+# to a preset.
+[[annotations]]
+path = "python/src/stareo/data/x2d-project-settings.json"
+precedence = "closest"
+SPDX-FileCopyrightText = ["Bambu Lab", "2026 Marc Chametzky"]
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# The customizer's .scad files stay MIT wherever they are, samples included.
+[[annotations]]
+path = "**/*.scad"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Marc Chametzky"
+SPDX-License-Identifier = "MIT"
+
+# Files made by someone else: add their annotations below this line, with their
+# own copyright holder and license, and add the license text to LICENSES/.
+
+# #3DBenchy by Creative Tools, dedicated to the public domain under CC0 1.0
+# (https://www.3dbenchy.com/license/).
+[[annotations]]
+path = "models/3DBenchy.stl"
+precedence = "override"
+SPDX-FileCopyrightText = "Creative Tools <https://www.3dbenchy.com/>"
+SPDX-License-Identifier = "CC0-1.0"

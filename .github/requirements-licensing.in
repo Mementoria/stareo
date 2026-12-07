@@ -1,0 +1,6 @@
+# The tools that CI's "Licensing and secrets" job installs, pinned with their
+# dependencies and hashes in requirements-licensing.txt. After a change here,
+# regenerate that file with Python 3.13, as CI uses:
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras .github/requirements-licensing.in
+pytest==9.2.0
+reuse==6.3.0

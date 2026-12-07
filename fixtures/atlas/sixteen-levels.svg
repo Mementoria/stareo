@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="5390.00000mm" height="290.00000mm" viewBox="0 0 5390.00000 290.00000">
+<desc>{"app": "Stareo Python reference", "app_version": "0.1.0", "eye_mm": 63.36, "format": "stareo-atlas", "grid_mm": 0.02, "panel_mm": [100.0, 60.0], "picture_mm": [90.0, 40.0], "seed": 16, "source": "sixteen \u003clevels\u003e \u0026 more.stl", "tone_levels": 16, "version": 2}</desc>
+<g id="panel" fill="black">
+<rect x="0.00000" y="230.00000" width="100.00000" height="60.00000"/>
+</g>
+<g id="trim" fill="black">
+</g>
+<g id="tone-0" fill="black">
+<rect x="605.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-1" fill="black">
+<rect x="910.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-2" fill="black">
+<rect x="1215.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-3" fill="black">
+<rect x="1520.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-4" fill="black">
+<rect x="1825.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-5" fill="black">
+<rect x="2130.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-6" fill="black">
+<rect x="2435.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-7" fill="black">
+<rect x="2740.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-8" fill="black">
+<rect x="3045.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-9" fill="black">
+<rect x="3350.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-10" fill="black">
+<rect x="3655.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-11" fill="black">
+<rect x="3960.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-12" fill="black">
+<rect x="4265.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-13" fill="black">
+<rect x="4570.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-14" fill="black">
+<rect x="4875.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+<g id="tone-15" fill="black">
+<rect x="5180.03000" y="240.03000" width="4.44000" height="0.90000"/>
+</g>
+</svg>

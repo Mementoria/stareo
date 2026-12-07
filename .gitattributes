@@ -1,0 +1,7 @@
+# LF line endings on every platform, so the files the tests compare byte for
+# byte match everywhere.
+* text=auto eol=lf
+*.stl binary
+*.3mf binary
+*.png binary
+*.jpg binary

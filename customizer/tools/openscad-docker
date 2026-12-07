@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Run OpenSCAD from an official Docker image as if it were installed locally.
+#
+#   OPENSCAD_IMAGE=openscad/openscad@sha256:... customizer/tools/openscad-docker [arguments]
+#
+# Point the OPENSCAD environment variable at this script to run the customizer
+# tests against an image. The container has no network, no added privileges, a
+# read-only root file system and a private /tmp, which is also its home folder.
+# It sees the repository read-only and the current folder read-write, both at
+# their own paths, so absolute paths in arguments work unchanged and OpenSCAD
+# can write only to the current folder. Since that folder is writable, the
+# script refuses to run from the repository or a folder inside it, from a
+# folder that holds the repository, and from /, the home folder, /tmp or the
+# folder that TMPDIR names. The tests and tools run it from temporary folders
+# of their own.
+set -euo pipefail
+
+image="${OPENSCAD_IMAGE:?Set OPENSCAD_IMAGE to an OpenSCAD Docker image, pinned by digest}"
+if [[ "$image" != *@sha256:* ]]; then
+  echo "openscad-docker: OPENSCAD_IMAGE is not pinned by digest (name@sha256:...), so the image may differ from CI's." >&2
+fi
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+# A folder that doesn't exist can't be the current folder, so it is left out.
+tmp="$(cd "${TMPDIR:-/tmp}" 2>/dev/null && pwd -P)" || tmp=""
+system_tmp="$(cd /tmp 2>/dev/null && pwd -P)" || system_tmp=""
+home="$(cd "${HOME:-/}" 2>/dev/null && pwd -P)" || home=""
+here="$(pwd -P)"
+
+# The current folder is mounted read-write, so keep it narrow and apart from
+# the repository.
+if [[ "$here/" == "$repo/"* ]]; then
+  echo "openscad-docker: won't run from $here, which is inside the repository. The container sees the repository read-only, so OpenSCAD could not write there. Run it from a folder outside the repository; the tests run it from temporary folders, so TMPDIR must point outside the repository too." >&2
+  exit 2
+fi
+if [[ "$here" == / || "$here" == "$home" || "$here" == "$tmp" || "$here" == "$system_tmp" \
+      || "$repo/" == "$here/"* ]]; then
+  echo "openscad-docker: won't run from $here. It mounts the current folder read-write, so it refuses /, the home folder, /tmp, the folder that TMPDIR names and any folder that holds the repository. Run it from a folder of its own." >&2
+  exit 2
+fi
+
+exec docker run --rm --network none --user "$(id -u):$(id -g)" \
+  --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp \
+  -e HOME=/tmp -e TMPDIR=/tmp \
+  -v "$repo:$repo:ro" -v "$here:$here" -w "$here" \
+  --entrypoint openscad "$image" "$@"

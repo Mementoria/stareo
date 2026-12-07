@@ -1,0 +1,60 @@
+# Operating system and editor files
+.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+
+# Node, the web app build, and its tests
+node_modules/
+web/dist/
+.vite/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+python/build/
+python/dist/
+.coverage
+htmlcov/
+
+# Sliced printer output (3MF project files are committed; sliced files aren't)
+*.gcode
+*.gcode.3mf
+*.bgcode
+
+# Prints built by the Python reference
+/build/
+
+# Local AI-assistant files: Claude Code's per-user settings and worktrees,
+# and the plans and progress notes of an agent planning plugin, at any depth.
+# CI also rejects them (.github/scripts/check_local_files.py).
+.claude/
+CLAUDE.local.md
+.superpowers/
+**/docs/superpowers/
+
+# Secrets and keys
+.env
+.env.*
+!.env.example
+.envrc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ecdsa*
+id_ed25519*

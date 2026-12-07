@@ -1,0 +1,103 @@
+# GitHub disables scheduled workflows in a public repository after 60 days
+# without activity. After a quiet period, turn this one back on under
+# Actions > Early warning.
+#
+# Every week this runs the customizer's checks on the newest OpenSCAD
+# development image, and opens an issue when they fail, so an OpenSCAD change
+# that would break the customizer on MakerWorld shows up before users notice
+# (see "Build and deploy" in docs/design.md).
+name: Early warning
+
+on:
+  schedule:
+    - cron: '23 5 * * 1' # Mondays at 05:23 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: early-warning
+  cancel-in-progress: false
+
+jobs:
+  newest-openscad:
+    name: Customizer, newest OpenSCAD development image
+    # Forks don't run the schedule.
+    if: github.event_name != 'schedule' || github.repository == 'Mementoria/stareo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+      version: ${{ steps.image.outputs.version }}
+    env:
+      OPENSCAD: ${{ github.workspace }}/customizer/tools/openscad-docker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No pip cache: this job runs an unpinned image, so it doesn't save a
+      # cache that ci.yml's jobs would restore.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Pull the newest OpenSCAD development image
+        id: image
+        run: |
+          # Deliberately unpinned: this job tests the newest development image.
+          docker pull openscad/openscad:dev
+          digest="$(docker image inspect --format '{{index .RepoDigests 0}}' openscad/openscad:dev)"
+          image="openscad/openscad:dev@${digest#*@}"
+          version="$(docker run --rm --network none --entrypoint openscad "$image" --version 2>&1 \
+            | head -n 1 | tr -cd 'A-Za-z0-9 ._-')"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "OPENSCAD_IMAGE=$image" >> "$GITHUB_ENV"
+          {
+            echo '### Newest OpenSCAD development image'
+            echo
+            echo "- Image: \`$image\`"
+            echo "- \`openscad --version\`: $version"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install the Python reference and pytest
+        run: python -m pip install -e 'python[test]'
+      - name: Check the .scad files against MakerWorld's limits
+        run: python customizer/tools/lint.py
+      - name: Run the customizer tests
+        run: python -m pytest -q customizer/tests
+      - name: Run the platform check's local check
+        run: python customizer/platform-check/check_parts.py -v
+
+  report:
+    name: Report the failure in an issue
+    needs: newest-openscad
+    if: failure() && needs.newest-openscad.result == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write # to open the early-warning issue, or comment on the open one
+    steps:
+      - name: Open an issue, or comment on the open one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          IMAGE: ${{ needs.newest-openscad.outputs.image }}
+          VERSION: ${{ needs.newest-openscad.outputs.version }}
+        run: |
+          title='Customizer checks fail on the newest OpenSCAD development image'
+          body="The early-warning checks failed: $RUN_URL
+
+          - Image: \`${IMAGE:-unknown}\`
+          - \`openscad --version\`: ${VERSION:-unknown}"
+          # Comment on the open issue that this workflow opened, if there is one, so failures
+          # don't pile up. An issue that someone else opens with the same title doesn't count.
+          number="$(gh issue list --state open --search "\"$title\" in:title author:app/github-actions" \
+            --json number,title \
+            | jq -r --arg title "$title" 'map(select(.title == $title)) | first | .number // empty')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi

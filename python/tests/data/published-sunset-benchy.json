@@ -1,0 +1,158 @@
+{
+ "description": "Facts read from the 3MF published as the Sunset Benchy listing on MakerWorld on 23 September 2026. Slots are the parts' filament slots; the green part on the second plate takes its object's slot. Bounds are relative to each object's lowest corner, as [x0, y0, z0, x1, y1, z1].",
+ "project_settings_sha256": "a6a27276616add1ebdd9648c0d41904f14231ddf517f85d529a4d20a16d35322",
+ "filament_colour": [
+  "#FFFFFF",
+  "#C12E1F",
+  "#FF9016",
+  "#FEC600",
+  "#3F8E43"
+ ],
+ "filament_map": [
+  "2",
+  "1",
+  "1",
+  "1",
+  "1"
+ ],
+ "plates": [
+  {
+   "plate": "4+1 Colors (multi-nozzle)",
+   "parts": [
+    {
+     "name": "Green",
+     "faces": 12,
+     "volume_mm3": 24659.36,
+     "bounds_mm": [
+      0.0,
+      0.0,
+      0.0,
+      199.68,
+      128.64,
+      0.96
+     ],
+     "slot": 5
+    },
+    {
+     "name": "Red",
+     "faces": 22620,
+     "volume_mm3": 3255.54,
+     "bounds_mm": [
+      3.84,
+      9.6,
+      0.96,
+      195.84,
+      124.8,
+      1.2
+     ],
+     "slot": 2
+    },
+    {
+     "name": "Orange",
+     "faces": 27396,
+     "volume_mm3": 2452.56,
+     "bounds_mm": [
+      3.84,
+      9.6,
+      1.2,
+      195.84,
+      124.8,
+      1.44
+     ],
+     "slot": 3
+    },
+    {
+     "name": "Yellow",
+     "faces": 22512,
+     "volume_mm3": 1230.51,
+     "bounds_mm": [
+      3.84,
+      9.6,
+      1.44,
+      195.84,
+      120.0,
+      1.68
+     ],
+     "slot": 4
+    },
+    {
+     "name": "White",
+     "faces": 87672,
+     "volume_mm3": 4458.46,
+     "bounds_mm": [
+      3.84,
+      3.84,
+      0.96,
+      195.84,
+      124.8,
+      1.92
+     ],
+     "slot": 1
+    }
+   ],
+   "filament_map_mode": "Manual"
+  },
+  {
+   "plate": "4 Colors",
+   "parts": [
+    {
+     "name": "Green",
+     "faces": 12,
+     "volume_mm3": 24659.36,
+     "bounds_mm": [
+      0.0,
+      0.0,
+      0.0,
+      199.68,
+      128.64,
+      0.96
+     ],
+     "slot": 5
+    },
+    {
+     "name": "Red",
+     "faces": 19872,
+     "volume_mm3": 3774.57,
+     "bounds_mm": [
+      3.84,
+      3.84,
+      0.96,
+      195.84,
+      124.8,
+      1.2
+     ],
+     "slot": 2
+    },
+    {
+     "name": "Orange",
+     "faces": 27756,
+     "volume_mm3": 2971.59,
+     "bounds_mm": [
+      3.84,
+      3.84,
+      1.2,
+      195.84,
+      124.8,
+      1.44
+     ],
+     "slot": 3
+    },
+    {
+     "name": "Yellow",
+     "faces": 28548,
+     "volume_mm3": 1749.54,
+     "bounds_mm": [
+      3.84,
+      3.84,
+      1.44,
+      195.84,
+      124.8,
+      1.68
+     ],
+     "slot": 4
+    }
+   ],
+   "filament_map_mode": "Auto For Flush"
+  }
+ ]
+}
