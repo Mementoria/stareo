@@ -53,12 +53,13 @@ jobs:
       fail-fast: false
       matrix:
         # The two official development images closest to MakerWorld's OpenSCAD,
-        # pinned by digest (see "Build and deploy" in docs/design.md).
+        # 2026.7.16 at the platform check, one older and one newer, pinned by
+        # digest (see "Build and deploy" in docs/design.md).
         include:
-          - openscad: '2025.09.22'
-            image: openscad/openscad:dev.2025-09-22@sha256:99b04cec29cf9af3d757ed07dd6fec00d5d1c1f5a8e52353d917507ec92be9cb
           - openscad: '2026.01.19'
             image: openscad/openscad:dev.2026-01-19@sha256:0af06bc2aa7a45d18b01a23cfb9dae6dddcd9542611e7be50edea6beb3b52fa7
+          - openscad: '2026.09.23'
+            image: openscad/openscad:dev.2026-09-23@sha256:c86040049af18beb3168916441287b88cda2579932ed793a3a44ce8ed80d9352
     env:
       # The tests and checks run OpenSCAD from the image through this wrapper.
       OPENSCAD_IMAGE: ${{ matrix.image }}

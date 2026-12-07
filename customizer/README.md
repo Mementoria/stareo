@@ -72,13 +72,13 @@ repository root:
 
 ```bash
 export OPENSCAD="$PWD/customizer/tools/openscad-docker"
-export OPENSCAD_IMAGE=openscad/openscad:dev.2025-09-22@sha256:99b04cec29cf9af3d757ed07dd6fec00d5d1c1f5a8e52353d917507ec92be9cb
+export OPENSCAD_IMAGE=openscad/openscad:dev.2026-01-19@sha256:0af06bc2aa7a45d18b01a23cfb9dae6dddcd9542611e7be50edea6beb3b52fa7
 docker pull "$OPENSCAD_IMAGE"
 python -m pytest -q customizer/tests
 ```
 
 The other pinned image is
-`openscad/openscad:dev.2026-01-19@sha256:0af06bc2aa7a45d18b01a23cfb9dae6dddcd9542611e7be50edea6beb3b52fa7`.
+`openscad/openscad:dev.2026-09-23@sha256:c86040049af18beb3168916441287b88cda2579932ed793a3a44ce8ed80d9352`.
 The wrapper gives the container no network, no added privileges, a read-only
 root file system and a private `/tmp`. It shows the container the repository
 read-only and the current folder read-write, both at their own paths, so
@@ -177,8 +177,9 @@ MakerWorld numbers, render time becomes a gate (see
 
 The customizer job in [ci.yml](../.github/workflows/ci.yml) runs on every push
 to `main` and every pull request, once in each pinned image: "Customizer,
-OpenSCAD 2025.09.22" and "Customizer, OpenSCAD 2026.01.19". These are the two
-official OpenSCAD development images closest to MakerWorld's build, pinned by
+OpenSCAD 2026.01.19" and "Customizer, OpenSCAD 2026.09.23". These are the two
+official OpenSCAD development images closest to MakerWorld's build, 2026.7.16
+when the platform check last read it, one older and one newer, pinned by
 digest. They are the closest known match, not a copy. Each run installs the
 Python reference, then runs the lint, the tests, the platform check's local
 check and the render times, as above.

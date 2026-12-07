@@ -21,8 +21,8 @@ Its timings set the CI render-time gate (see
 [Build and deploy](design.md#build-and-deploy) in the design). CI times the
 customizer's render on every pull request, and the time becomes a gate only
 once this check gives real MakerWorld numbers. The OpenSCAD version it reads
-shows whether CI's pinned images, `openscad/openscad:dev.2025-09-22` and
-`openscad/openscad:dev.2026-01-19`, are still the closest known match. The
+shows whether CI's pinned images, `openscad/openscad:dev.2026-01-19` and
+`openscad/openscad:dev.2026-09-23`, are still the closest known match. The
 version probe runs again at every customizer release.
 
 The result decides whether the customizer's first publish includes upload
@@ -165,12 +165,12 @@ if it were installed. It needs Docker. From the repository root:
 
 ```bash
 export OPENSCAD="$PWD/customizer/tools/openscad-docker"
-export OPENSCAD_IMAGE=openscad/openscad:dev.2025-09-22@sha256:99b04cec29cf9af3d757ed07dd6fec00d5d1c1f5a8e52353d917507ec92be9cb
+export OPENSCAD_IMAGE=openscad/openscad:dev.2026-01-19@sha256:0af06bc2aa7a45d18b01a23cfb9dae6dddcd9542611e7be50edea6beb3b52fa7
 python customizer/platform-check/check_parts.py -v
 ```
 
 For the other image, set `OPENSCAD_IMAGE` to
-`openscad/openscad:dev.2026-01-19@sha256:0af06bc2aa7a45d18b01a23cfb9dae6dddcd9542611e7be50edea6beb3b52fa7`.
+`openscad/openscad:dev.2026-09-23@sha256:c86040049af18beb3168916441287b88cda2579932ed793a3a44ce8ed80d9352`.
 
 The check passes each SVG in as the upload with `-D Stereogram_File=...`, so
 it needs no `default.svg`. It prints each part's volume, its difference from
