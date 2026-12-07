@@ -278,8 +278,8 @@ repository goes public (roadmap item 4).
     tagged `// color`, and `text()` only with fonts on the lint's font list.
     Both lists are empty for now, so any `include`, `use` or `text()` fails;
   - render: in the two official OpenSCAD Docker images closest to MakerWorld's
-    build, `openscad/openscad:dev.2025-09-22` and
-    `openscad/openscad:dev.2026-01-19`, pinned by digest and without the
+    build, `openscad/openscad:dev.2026-01-19` and
+    `openscad/openscad:dev.2026-09-23`, pinned by digest and without the
     lazy-union feature, with `--backend=Manifold --hardwarnings
     --check-parameters=true --check-parameter-ranges=true`. They are the
     closest known match, not a copy. Any `ERROR` or `WARNING` line also fails
