@@ -320,4 +320,6 @@ that accepts uploads.
 ## Platform corrections
 
 Corrections to the orientation or scaling found by the
-[platform check](platform-check.md) are recorded here. None are recorded yet.
+[platform check](platform-check.md) are recorded here. The check on
+7 December 2026 found none: MakerWorld imported the SVG at the expected scale,
+at the origin and in the expected orientation.

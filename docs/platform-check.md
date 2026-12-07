@@ -229,38 +229,58 @@ Ask these during the same check, and record the answers under
 - How does a creator replace a published `.scad`? Replace File is documented
   for print profiles; it isn't clear whether it works for a `.scad`.
 - Is there an upload size limit?
+- Can a customizer's 3MF download keep one part per color, as OpenSCAD's
+  colors define them, instead of one object with painted faces? Can the
+  customizer choose the process preset, such as 0.24 mm layers?
 
 ## Results
 
-Fill these in during the check.
+The check ran on 7 December 2026 in Creator Portal > Open SCAD File, with the
+model kept private and never published. The SVGs were the repository's files
+at commit `59214cf`, uploaded through the `Stereogram_File` control's own file
+input. Times run from the click on Generate to MakerWorld's "Generate
+successful" message, measured in the page; the preview followed shortly
+after. Volumes and sizes were measured on the OBJ that MakerWorld
+generated for the preview and on the 3MF it built for download.
 
 ### Checks
 
 | Check | Expected | Result |
 |---|---|---|
-| Upload control for `Stereogram_File` appears | Yes | |
-| `benchy-with-marker.svg` accepted as a user upload | Yes, no size limit hit | |
-| All generates without errors, or each single part tried does | Yes | |
-| Model size (X × Y × Z) | 199.68 × 128.64 × 1.92 mm for All; Color 1 alone 199.68 × 128.64 × 0.96 mm; Color 5 alone 191.94 × 123.30 × 0.96 mm | |
-| F position and reading | Strip below the picture, near the left edge; reads normally | |
-| Guide marks | Two, about 2 mm square, near the middle of the same strip | |
-| 3MF parts | Five: green, red, orange, yellow, white | |
-| 3MF volumes, if shown | As in the table above | |
-| `benchy-atlas.svg` accepted as a user upload | Yes, no size limit hit | |
-| Uploaded file used | No F; size of All unchanged | |
+| Upload control for `Stereogram_File` appears | Yes | Yes: an "Upload local file" button. Its file picker accepts `.svg` only. |
+| `benchy-with-marker.svg` accepted as a user upload | Yes, no size limit hit | Yes. 743,869 bytes, no limit shown. |
+| All generates without errors, or each single part tried does | Yes | Yes. All, Color 1 to Color 5 and Version each generated on the first try. |
+| Model size (X × Y × Z) | 199.68 × 128.64 × 1.92 mm for All; Color 1 alone 199.68 × 128.64 × 0.96 mm; Color 5 alone 191.94 × 123.30 × 0.96 mm | 199.68 × 128.64 × 1.92 mm for All, at the origin. Color 1 alone 199.68 × 128.64 × 0.96 mm. Color 5 alone was generated with `benchy-atlas.svg` only: 191.94 × 120.90 × 0.96 mm, as expected without the F. |
+| F position and reading | Strip below the picture, near the left edge; reads normally | As expected: a white F of 4.74 × 6.54 mm at x 6.03 mm, y 1.47 mm, upright and unmirrored seen from above. |
+| Guide marks | Two, about 2 mm square, near the middle of the same strip | As expected: two white 1.86 mm squares at x 82.59 mm and x 114.27 mm, y 3.87 mm. |
+| 3MF parts | Five: green, red, orange, yellow, white | **Not as expected.** The 3MF holds one object with one part. Its faces are painted with five filaments: white `#FFFFFF`, green `#3F8E42`, red `#C12D1F`, yellow `#F4ED2A` and orange `#FF9015`, each within one step of the model's colors. |
+| 3MF volumes, if shown | As in the table above | The one part is 35,607.6 mm³ and 199.68 × 128.64 × 1.92 mm, matching All. Per-color volumes don't exist in the 3MF, because the colors are paint on the surface. Each part generated on its own matches `parts.json` (see below). |
+| `benchy-atlas.svg` accepted as a user upload | Yes, no size limit hit | Yes. 743,662 bytes, no limit shown. |
+| Uploaded file used | No F; size of All unchanged | Yes. The F is gone, the guide marks stay, All is 199.68 × 128.64 × 1.92 mm and 35,594.0 mm³, matching `parts.json`. |
+
+Each part generated alone with `benchy-atlas.svg`:
+
+| Part | Volume | Expected (`parts.json`) | Size (X × Y × Z) | Starts at z |
+|---|---|---|---|---|
+| Color 1 | 24,659.4 mm³ | 24,659.4 mm³ | 199.68 × 128.64 × 0.96 mm | 0 mm |
+| Color 2 | 3,190.7 mm³ | 3,190.7 mm³ | 191.94 × 115.14 × 0.24 mm | 0.96 mm |
+| Color 3 | 2,119.8 mm³ | 2,119.8 mm³ | 191.94 × 115.14 × 0.24 mm | 1.20 mm |
+| Color 4 | 1,113.5 mm³ | 1,113.5 mm³ | 191.94 × 115.14 × 0.24 mm | 1.44 mm |
+| Color 5 | 4,510.6 mm³ | 4,510.6 mm³ | 191.94 × 120.90 × 0.96 mm | 0.96 mm |
 
 ### Observations
 
 | Observation | Result |
 |---|---|
-| OpenSCAD version (Version probe) | |
-| Placeholder behavior with no upload | |
-| Time for All | |
-| Time for each single part tried | |
-| Retries and outages, with Cube results, dates and times | |
-| Upload size limit | |
-| Time to build the 3MF download | |
-| Warnings and errors, verbatim | |
+| OpenSCAD version (Version probe) | 2026.7.16. No official `openscad/openscad` development image exists between `dev.2026-01-19` and `dev.2026-09-23`, so those two are now the closest known match. |
+| Placeholder behavior with no upload | Generates without error. MakerWorld's built-in placeholder SVG imports, and the preview shows its logo built in green and white. |
+| Time for All | 4.9 s with `benchy-with-marker.svg`, 7.7 s with `benchy-atlas.svg`. |
+| Time for each single part tried | With `benchy-atlas.svg`: Color 1 3.2 s, Color 2 2.8 s, Color 3 1.7 s and 2.5 s, Color 4 2.8 s, Color 5 2.6 s. Version 2.6 s. |
+| Retries and outages, with Cube results, dates and times | None. No timeout, so Cube wasn't needed. |
+| Upload size limit | None shown for either 744 KB file. |
+| Time to build the 3MF download | Under 5 s, after choosing a printer (X2D). |
+| 3MF process settings | Bambu Studio 02.09.01.74 project for the Bambu Lab X2D 0.4 nozzle, with "0.20mm Standard @BBL X2D": 0.20 mm layers and a 0.20 mm first layer. The model is built from 0.24 mm layers. |
+| Warnings and errors, verbatim | None. Every generation ended with "Generate successful". |
 
 ### Support answers
 
@@ -269,6 +289,7 @@ Fill these in during the check.
 | May a listing, or the customizer file's top comment, link to the web app and to this repository? | |
 | How does a creator replace a published `.scad`? | |
 | Is there an upload size limit? | |
+| Can a customizer's 3MF keep one part per color, and choose the layer height? | |
 
 ### Decision
 
@@ -291,4 +312,4 @@ A single timeout is never a no-go.
 
 | Decision | Reason |
 |---|---|
-| | |
+| Maintainer's call, pending | The upload, the import, the size, the orientation and every part's volume pass, with no timeout. The 3MF download fails its check: one object with painted faces and 0.20 mm layers instead of five parts on 0.24 mm layers. No fixed scale, mirror or translate corrects that, so the rule leaves it to the maintainer. Whether Bambu Studio slices the painted object into the right color layers is the open question. |
