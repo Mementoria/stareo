@@ -116,10 +116,10 @@ With `benchy-with-marker.svg`:
 
 - **Size:** 199.68 × 128.64 × 1.92 mm for All. Color 1 alone is
   199.68 × 128.64 × 0.96 mm, and Color 5 alone, with the F, is
-  191.94 × 123.30 × 0.96 mm.
+  191.90 × 123.26 × 0.96 mm.
 - **Parts:** five, as in the table below. Names inside the 3MF may differ, so
   compare colors, not names.
-- **Volumes**, where Bambu Studio shows them: 35,607.6 mm³ in total, split as
+- **Volumes**, where Bambu Studio shows them: 34,921.6 mm³ in total, split as
   in the table below.
 - **The F:** seen from above, a white F about 5 × 6.5 mm sits in the strip
   below the picture, near the left edge, and reads normally.
@@ -129,11 +129,11 @@ With `benchy-with-marker.svg`:
 | Part | Color | Volume |
 |---|---|---|
 | Color 1 | green (`#3F8E43`), the base | 24,659.4 mm³ |
-| Color 2 | red (`#C12E1F`) | 3,190.7 mm³ |
-| Color 3 | orange (`#FF9016`) | 2,119.8 mm³ |
-| Color 4 | yellow (`#F4EE2A`) | 1,113.5 mm³ |
-| Color 5 | white (`#FFFFFF`) | 4,524.2 mm³ |
-| Total | | 35,607.6 mm³ |
+| Color 2 | red (`#C12E1F`) | 2,991.1 mm³ |
+| Color 3 | orange (`#FF9016`) | 1,986.9 mm³ |
+| Color 4 | yellow (`#F4EE2A`) | 1,043.6 mm³ |
+| Color 5 | white (`#FFFFFF`) | 4,240.6 mm³ |
+| Total | | 34,921.6 mm³ |
 
 With `benchy-atlas.svg`, the F is gone and the size of All is unchanged.
 
@@ -243,6 +243,12 @@ successful" message, measured in the page; the preview followed shortly
 after. Volumes and sizes were measured on the OBJ that MakerWorld
 generated for the preview and on the 3MF it built for download.
 
+The gaps between tiles were widened after the check (see
+[Wider gaps](#wider-gaps)). Sizes and volumes below are those of the files at
+that commit, so they differ slightly from
+[What a correct result looks like](#what-a-correct-result-looks-like), which
+describes the current files.
+
 ### Checks
 
 | Check | Expected | Result |
@@ -321,10 +327,38 @@ With all three settings, what is missing from layers 5 to 8 is area that no
 line covers, not area in a wrong color.
 
 The gap closing radius matters because Bambu Studio fills gaps narrower than
-twice the radius, and the seams between tiles are 0.06 mm (see
-[The inset rule](atlas-format.md#the-inset-rule)). At the default radius,
-neighboring tiles merge, and the slicer gives parts of the hidden layers the
-wrong color.
+twice the radius, and the seams between tiles were 0.06 mm. At the default
+radius, neighboring tiles merge, and the slicer gives parts of the hidden
+layers the wrong color.
+
+### Wider gaps
+
+Seams of 0.1 mm are just wider than the 0.098 mm that the default radius
+fills, so the gap closing radius can stay as it is. The writer has made them
+since 15 December 2026 (see [The inset rule](atlas-format.md#the-inset-rule)).
+The two layer heights still have to be changed by hand.
+
+A second stereogram with 0.1 mm seams (10,494 rectangles) was built on
+MakerWorld that day, from the same `spike.scad`, and its 3MF was sliced in
+Bambu Studio with only the two layer heights changed. The regenerated
+`benchy-atlas.svg` was not uploaded: it was sliced from a 3MF made locally in
+the same form as MakerWorld's. The table gives the share of each layer's
+design area that gets the right color, measured as above:
+
+| Layer | Second stereogram, from MakerWorld | Benchy, local 3MF |
+|---|---|---|
+| 1 | 99.6% | 99.6% |
+| 2 | 99.9% | 99.9% |
+| 3 | 99.9% | 99.9% |
+| 4 | 99.4% | 99.4% |
+| 5 | 96.2% | 96.1% |
+| 6 | 96.2% | 96.1% |
+| 7 | 96.2% | 96.1% |
+| 8 | 96.2% | 96.1% |
+| All eight layers right at the same spot | 93.6% | 93.5% |
+
+Nearly all of the rest is area that no line covers, not area in a wrong color.
+Nothing has been printed with the wider gaps yet.
 
 ### Support answers
 

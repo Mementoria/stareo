@@ -19,7 +19,9 @@ from .recipes import RECIPES
 
 PITCH_MM = 300.
 WINDOW_MM = 290.
-INSET_MM = .03
+# Neighboring tiles end up 0.1 mm apart. Bambu Studio fills gaps narrower than
+# twice its gap closing radius (0.049 mm by default), which would merge them.
+INSET_MM = .05
 MAX_TONE_LEVELS = 16
 MAX_BYTES = 2_000_000
 MAX_RECTS = 50_000
