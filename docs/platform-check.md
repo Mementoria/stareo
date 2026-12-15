@@ -244,8 +244,8 @@ after. Volumes and sizes were measured on the OBJ that MakerWorld
 generated for the preview and on the 3MF it built for download.
 
 The gaps between tiles were widened after the check (see
-[Wider gaps](#wider-gaps)). Sizes and volumes below are those of the files at
-that commit, so they differ slightly from
+[Wider gaps](#wider-gaps)). Sizes and volumes below, the `parts.json` figures included, are those of the
+files at that commit. They differ slightly from
 [What a correct result looks like](#what-a-correct-result-looks-like), which
 describes the current files.
 
@@ -260,7 +260,7 @@ describes the current files.
 | F position and reading | Strip below the picture, near the left edge; reads normally | As expected: a white F of 4.74 × 6.54 mm at x 6.03 mm, y 1.47 mm, upright and unmirrored seen from above. |
 | Guide marks | Two, about 2 mm square, near the middle of the same strip | As expected: two white 1.86 mm squares at x 82.59 mm and x 114.27 mm, y 3.87 mm. |
 | 3MF parts | Five: green, red, orange, yellow, white | **Not as expected**, but it slices into the right color layers (see [Slicing the 3MF](#slicing-the-3mf)). The 3MF holds one object with one part. Its faces are painted with five filaments: white `#FFFFFF`, green `#3F8E42`, red `#C12D1F`, yellow `#F4ED2A` and orange `#FF9015`, each within one step of the model's colors. |
-| 3MF volumes, if shown | As in the table above | The one part is 35,607.6 mm³ and 199.68 × 128.64 × 1.92 mm, matching All. Per-color volumes don't exist in the 3MF, because the colors are paint on the surface. Each part generated on its own matches `parts.json` (see below). |
+| 3MF volumes, if shown | 35,607.6 mm³ in total for the files at that commit | The one part is 35,607.6 mm³ and 199.68 × 128.64 × 1.92 mm, matching All. Per-color volumes don't exist in the 3MF, because the colors are paint on the surface. Each part generated on its own matches `parts.json` (see below). |
 | `benchy-atlas.svg` accepted as a user upload | Yes, no size limit hit | Yes. 743,662 bytes, no limit shown. |
 | Uploaded file used | No F; size of All unchanged | Yes. The F is gone, the guide marks stay, All is 199.68 × 128.64 × 1.92 mm and 35,594.0 mm³, matching `parts.json`. |
 
@@ -390,4 +390,4 @@ A single timeout is never a no-go.
 
 | Decision | Reason |
 |---|---|
-| **Go**, 15 December 2026 (maintainer's call) | The upload, the import, the size, the orientation and every part's volume pass, with no timeout. The 3MF download fails its check: one object with painted faces and 0.20 mm layers instead of five parts on 0.24 mm layers. No fixed scale, mirror or translate corrects that, so the rule leaves it to the maintainer, who made it a go if the 3MF slices into the right color layers at 0.24 mm. It does, with the three settings in [Slicing the 3MF](#slicing-the-3mf). Until the customizer or its 3MF makes them unnecessary, upload mode has to tell users to change them. |
+| **Go**, 15 December 2026 (maintainer's call) | The upload, the import, the size, the orientation and every part's volume pass, with no timeout. The 3MF download fails its check: one object with painted faces and 0.20 mm layers instead of five parts on 0.24 mm layers. No fixed scale, mirror or translate corrects that, so the rule leaves it to the maintainer, who made it a go if the 3MF slices into the right color layers at 0.24 mm. It does, with the three settings in [Slicing the 3MF](#slicing-the-3mf). Until the customizer or its 3MF makes them unnecessary, upload mode has to tell users to change them. **Since the [wider gaps](#wider-gaps)**, that means only the two layer heights: the gap closing radius needs changing only for older files with 0.06 mm seams. |
