@@ -12,7 +12,8 @@ from print_checks import (check_layer_stacks, check_rows_tile_the_panel, level_a
                           project_parts, project_settings)
 
 from stareo import bambu
-from stareo.benchy_model import DEPTH_SCALE, SEED, SETTINGS, limit_slopes, render_rows, scene
+from stareo.benchy_model import DEPTH_SCALE, SEED, SETTINGS, scene
+from stareo.mesh import limit_slopes, render_rows
 from stareo.solver import StereoRow
 from stareo.stl import read_stl
 
