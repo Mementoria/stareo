@@ -253,7 +253,7 @@ generated for the preview and on the 3MF it built for download.
 | Model size (X × Y × Z) | 199.68 × 128.64 × 1.92 mm for All; Color 1 alone 199.68 × 128.64 × 0.96 mm; Color 5 alone 191.94 × 123.30 × 0.96 mm | 199.68 × 128.64 × 1.92 mm for All, at the origin. Color 1 alone 199.68 × 128.64 × 0.96 mm. Color 5 alone was generated with `benchy-atlas.svg` only: 191.94 × 120.90 × 0.96 mm, as expected without the F. |
 | F position and reading | Strip below the picture, near the left edge; reads normally | As expected: a white F of 4.74 × 6.54 mm at x 6.03 mm, y 1.47 mm, upright and unmirrored seen from above. |
 | Guide marks | Two, about 2 mm square, near the middle of the same strip | As expected: two white 1.86 mm squares at x 82.59 mm and x 114.27 mm, y 3.87 mm. |
-| 3MF parts | Five: green, red, orange, yellow, white | **Not as expected.** The 3MF holds one object with one part. Its faces are painted with five filaments: white `#FFFFFF`, green `#3F8E42`, red `#C12D1F`, yellow `#F4ED2A` and orange `#FF9015`, each within one step of the model's colors. |
+| 3MF parts | Five: green, red, orange, yellow, white | **Not as expected**, but it slices into the right color layers (see [Slicing the 3MF](#slicing-the-3mf)). The 3MF holds one object with one part. Its faces are painted with five filaments: white `#FFFFFF`, green `#3F8E42`, red `#C12D1F`, yellow `#F4ED2A` and orange `#FF9015`, each within one step of the model's colors. |
 | 3MF volumes, if shown | As in the table above | The one part is 35,607.6 mm³ and 199.68 × 128.64 × 1.92 mm, matching All. Per-color volumes don't exist in the 3MF, because the colors are paint on the surface. Each part generated on its own matches `parts.json` (see below). |
 | `benchy-atlas.svg` accepted as a user upload | Yes, no size limit hit | Yes. 743,662 bytes, no limit shown. |
 | Uploaded file used | No F; size of All unchanged | Yes. The F is gone, the guide marks stay, All is 199.68 × 128.64 × 1.92 mm and 35,594.0 mm³, matching `parts.json`. |
@@ -279,8 +279,52 @@ Each part generated alone with `benchy-atlas.svg`:
 | Retries and outages, with Cube results, dates and times | None. No timeout, so Cube wasn't needed. |
 | Upload size limit | None shown for either 744 KB file. |
 | Time to build the 3MF download | Under 5 s, after choosing a printer (X2D). |
-| 3MF process settings | Bambu Studio 02.09.01.74 project for the Bambu Lab X2D 0.4 nozzle, with "0.20mm Standard @BBL X2D": 0.20 mm layers and a 0.20 mm first layer. The model is built from 0.24 mm layers. |
+| 3MF process settings | Bambu Studio 02.09.01.74 project for the Bambu Lab X2D 0.4 nozzle, with "0.20mm Standard @BBL X2D": 0.20 mm layers and a 0.20 mm first layer. The model is built from 0.24 mm layers, so a user has to change both (see [Slicing the 3MF](#slicing-the-3mf)). |
 | Warnings and errors, verbatim | None. Every generation ended with "Generate successful". |
+
+### Slicing the 3MF
+
+On 15 December 2026, All was generated again from the same `spike.scad` with
+`benchy-atlas.svg`, and its 3MF was downloaded for the X2D and sliced in Bambu
+Studio. Nothing was printed. The 3MF was again one object with painted faces,
+written by Bambu Studio 02.09.02.60 with "0.20mm Standard @BBL X2D".
+
+With three settings changed by hand, it slices into the right colors:
+
+| Setting (Quality tab) | In the download | Changed to |
+|---|---|---|
+| Layer height | 0.20 mm | 0.24 mm |
+| Initial layer height | 0.20 mm | 0.24 mm |
+| Slice gap closing radius | 0.049 mm | 0 |
+
+In the preview, layers 1 to 4 are green, layer 5 adds red, layer 6 orange and
+layer 7 yellow across the whole picture, and layer 8 adds the last white
+tints. Bambu Studio estimates 3 h 47 min and about 44 g of filament.
+
+The sliced G-code was also compared with the SVG's tiles and the recipes, by
+drawing every extruded line at its width on a 0.05 mm grid. The table gives
+the share of each layer's design area that gets the right color:
+
+| Layer | Colors | Layer heights only | All three settings |
+|---|---|---|---|
+| 1 | green | 99.6% | 99.6% |
+| 2 | green | 98.6% | 99.9% |
+| 3 | green | 96.9% | 99.9% |
+| 4 | green | 87.8% | 99.4% |
+| 5 | red, white | 76.5% | 97.5% |
+| 6 | orange, white | 85.9% | 97.5% |
+| 7 | yellow, white | 91.4% | 97.5% |
+| 8 | white | 96.4% | 97.4% |
+| All eight layers right at the same spot | | 61.0% | 94.3% |
+
+With all three settings, what is missing from layers 5 to 8 is area that no
+line covers, not area in a wrong color.
+
+The gap closing radius matters because Bambu Studio fills gaps narrower than
+twice the radius, and the seams between tiles are 0.06 mm (see
+[The inset rule](atlas-format.md#the-inset-rule)). At the default radius,
+neighboring tiles merge, and the slicer gives parts of the hidden layers the
+wrong color.
 
 ### Support answers
 
@@ -312,4 +356,4 @@ A single timeout is never a no-go.
 
 | Decision | Reason |
 |---|---|
-| Maintainer's call, pending | The upload, the import, the size, the orientation and every part's volume pass, with no timeout. The 3MF download fails its check: one object with painted faces and 0.20 mm layers instead of five parts on 0.24 mm layers. No fixed scale, mirror or translate corrects that, so the rule leaves it to the maintainer. Whether Bambu Studio slices the painted object into the right color layers is the open question. |
+| **Go**, 15 December 2026 (maintainer's call) | The upload, the import, the size, the orientation and every part's volume pass, with no timeout. The 3MF download fails its check: one object with painted faces and 0.20 mm layers instead of five parts on 0.24 mm layers. No fixed scale, mirror or translate corrects that, so the rule leaves it to the maintainer, who made it a go if the 3MF slices into the right color layers at 0.24 mm. It does, with the three settings in [Slicing the 3MF](#slicing-the-3mf). Until the customizer or its 3MF makes them unnecessary, upload mode has to tell users to change them. |
