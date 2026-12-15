@@ -27,7 +27,7 @@ These licenses cover the files in this repository and any print files attached t
 
 None of these licenses grants any rights to the Stareo name or logo. If you publish a fork or a remix, please give it a name and logo of its own.
 
-Stareo is an independent project. It is not affiliated with or endorsed by Bambu Lab (MakerWorld, Bambu Studio), Creative Tools (#3DBenchy), the OpenSCAD project or HueForge. Their names are used only to identify their products, and any trademarks belong to their owners.
+Stareo is an independent project. It is not affiliated with or endorsed by Bambu Lab (MakerWorld, Bambu Studio), Creative Tools (#3DBenchy), E3D (V6 nozzle), the OpenSCAD project or HueForge. Their names are used only to identify their products, and any trademarks belong to their owners.
 
 ## Documentation
 
@@ -36,6 +36,7 @@ Stareo is an independent project. It is not affiliated with or endorsed by Bambu
 - [Customizer](customizer/README.md): its files, and how to try it and run its tests and checks.
 - [Platform check](docs/platform-check.md): the manual test of the customizer on MakerWorld.
 - Printed designs: the [sphere](docs/prints/sphere.md), the [spiral](docs/prints/spiral.md), the [real-model Benchy](docs/prints/benchy-model.md) and the [Sunset Benchy](docs/prints/sunset-benchy.md).
+- Not printed yet: the [nozzle with a curl of filament](docs/prints/nozzle.md).
 - [Smooth-depth research](docs/research/smooth-depth.md) and the [experiment history](docs/history.md).
 
 ## Contributing and security

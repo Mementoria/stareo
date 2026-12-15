@@ -20,6 +20,7 @@ DESIGNS = {
     'spiral': 'the smooth spiral',
     'benchy-model': 'the real-model Benchy, from models/3DBenchy.stl',
     'benchy-drawn': 'the hand-drawn Benchy, recessed (--opposite-depth: standing out)',
+    'nozzle': 'a 3D printer nozzle with a curl of filament',
     'sunset-benchy': 'both plates of the Sunset Benchy listing',
 }
 
@@ -39,6 +40,9 @@ def build(design: str, out: Path, opposite_depth: bool, model: Path | None) -> d
     if design == 'benchy-drawn':
         from . import benchy_drawn
         return benchy_drawn.write(out, opposite_depth)
+    if design == 'nozzle':
+        from . import nozzle
+        return nozzle.write(out, opposite_depth)
     if design == 'sunset-benchy':
         if opposite_depth:
             raise SystemExit('stareo build: --opposite-depth is not available for sunset-benchy.')

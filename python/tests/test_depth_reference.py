@@ -12,7 +12,7 @@ def gray(folder, name: str = 'depth-reference.png') -> np.ndarray:
     return np.asarray(Image.open(folder / name), dtype=int)
 
 
-@pytest.mark.parametrize('design', ['spiral', 'benchy-model', 'benchy-drawn'])
+@pytest.mark.parametrize('design', ['spiral', 'benchy-model', 'benchy-drawn', 'nozzle'])
 def test_the_opposite_depth_inverts_the_image(design, build_print):
     default, opposite = gray(build_print(design)), gray(build_print(design, True))
     assert default.shape == opposite.shape

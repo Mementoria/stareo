@@ -40,6 +40,7 @@ this repository, as above; otherwise pass the file with `--model STL`.
 | `spiral` | The [smooth spiral](../docs/prints/spiral.md) | the outer end behind the background |
 | `benchy-model` | The [real-model Benchy](../docs/prints/benchy-model.md), rendered from `models/3DBenchy.stl` | the boat behind the background |
 | `benchy-drawn` | The hand-drawn Benchy, which looks recessed | makes the boat stand out, as in the Sunset Benchy |
+| `nozzle` | The [nozzle with a curl of filament](../docs/prints/nozzle.md) | the nozzle behind the background |
 | `sunset-benchy` | Both plates of the [Sunset Benchy](../docs/prints/sunset-benchy.md) listing | not available |
 
 Each five-filament design writes:
@@ -151,13 +152,14 @@ under a minute. The tests check, among other things, that:
 
 | Module | Holds |
 |---|---|
-| `solver` | The exact-separation row solver, used by the spiral and the real-model Benchy. |
+| `solver` | The exact-separation row solver, used by the spiral, the real-model Benchy and the nozzle. |
 | `intervals` | The earlier interval-propagation engine, used by the sphere and the hand-drawn Benchy. |
 | `panel` | The panel layout: sizes, rows, frame and guide marks. |
 | `recipes` | The five-filament construction and its nine tone levels. |
 | `threemf`, `bambu` | Plain 3MF files and Bambu Studio projects. |
 | `prints`, `preview` | The print files every five-filament design writes. |
-| `sphere`, `spiral`, `benchy_model`, `benchy_drawn`, `sunset` | The designs. |
+| `sphere`, `spiral`, `benchy_model`, `benchy_drawn`, `nozzle`, `sunset` | The designs. |
+| `mesh` | Depth maps rendered from triangle meshes, used by the real-model Benchy and the nozzle. |
 | `stl` | Reading binary STL files. |
 | `atlas` | The stereogram SVG writer and reader. |
 | `fixtures` | The shared test fixtures. |
