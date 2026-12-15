@@ -36,13 +36,14 @@ the work is split this way.
 | Window | 290 × 290 mm |
 | Tile *k* | x from 300*k* to 300*k* + 290 mm, y from 0 to 290 mm |
 | Tone levels | at most 16 |
-| Inset | 0.03 mm on every side of each trim and tone rectangle |
+| Inset | 0.05 mm on every side of each trim and tone rectangle |
 | File size | at most 2,000,000 bytes (2 MB) |
 | Rectangles | at most 50,000 per file, the panel rectangle included |
 
-These constants don't depend on the panel size and are chosen never to change.
-A panel fits when its width and height are each more than 0 and at most
-290 mm.
+These constants don't depend on the panel size and are chosen not to change.
+The inset has changed once, before upload mode was published (see
+[The inset rule](#the-inset-rule)). A panel fits when its width and height are
+each more than 0 and at most 290 mm.
 
 ## Tiles
 
@@ -83,14 +84,22 @@ and the picture reads normally from above.
 
 ## The inset rule
 
-The writer shrinks every trim and tone rectangle by 0.03 mm on every side: x
-and y grow by 0.03 mm, and width and height shrink by 0.06 mm. Neighboring runs
-are then separated by 0.06 mm seams. Both copies of a stereo pair shrink
+The writer shrinks every trim and tone rectangle by 0.05 mm on every side: x
+and y grow by 0.05 mm, and width and height shrink by 0.1 mm. Neighboring runs
+are then separated by 0.1 mm seams. Both copies of a stereo pair shrink
 equally, so their separation doesn't change.
 
 The panel rectangle is not inset.
 
-A rectangle 0.06 mm wide or tall, or smaller, would vanish after the inset,
+The seams keep neighboring tiles apart in the slicer. Bambu Studio fills gaps
+narrower than twice its "Slice gap closing radius", which is 0.049 mm by
+default, so seams have to be wider than 0.098 mm (see
+[Wider gaps](platform-check.md#wider-gaps)). Files written before 15 December
+2026 have an inset of 0.03 mm. They are still valid version 2 files, because
+readers don't depend on the inset, but their seams close unless that setting is
+changed to 0.
+
+A rectangle 0.1 mm wide or tall, or smaller, would vanish after the inset,
 and so would one whose inset width or height rounds to 0 at five decimals.
 Writing one is an error, not a silent drop.
 
@@ -130,11 +139,11 @@ omitted text; a real file never contains it.
 <rect x="0.00000" y="161.36000" width="199.68000" height="128.64000"/>
 </g>
 <g id="trim" fill="black">
-<rect x="382.59000" y="284.27000" width="1.86000" height="1.86000"/>
-<rect x="414.27000" y="284.27000" width="1.86000" height="1.86000"/>
-<rect x="306.03000" y="281.99000" width="1.14000" height="6.54000"/>
-<rect x="307.23000" y="281.99000" width="3.54000" height="1.14000"/>
-<rect x="307.23000" y="284.69000" width="2.34000" height="1.14000"/>
+<rect x="382.61000" y="284.29000" width="1.82000" height="1.82000"/>
+<rect x="414.29000" y="284.29000" width="1.82000" height="1.82000"/>
+<rect x="306.05000" y="282.01000" width="1.10000" height="6.50000"/>
+<rect x="307.25000" y="282.01000" width="3.50000" height="1.10000"/>
+<rect x="307.25000" y="284.71000" width="2.30000" height="1.10000"/>
 </g>
 <g id="tone-0" fill="black">
 ...
@@ -281,23 +290,23 @@ The trim in panel coordinates before the inset, and as written in tile 1:
 
 | Shape | Panel (x, y, width, height) | Written (x, y, width, height) |
 |---|---|---|
-| Guide mark | 82.56, 122.88, 1.92, 1.92 | 382.59, 284.27, 1.86, 1.86 |
-| Guide mark | 114.24, 122.88, 1.92, 1.92 | 414.27, 284.27, 1.86, 1.86 |
-| F, upright bar | 6, 120.6, 1.2, 6.6 | 306.03, 281.99, 1.14, 6.54 |
-| F, top bar | 7.2, 120.6, 3.6, 1.2 | 307.23, 281.99, 3.54, 1.14 |
-| F, middle bar | 7.2, 123.3, 2.4, 1.2 | 307.23, 284.69, 2.34, 1.14 |
+| Guide mark | 82.56, 122.88, 1.92, 1.92 | 382.61, 284.29, 1.82, 1.82 |
+| Guide mark | 114.24, 122.88, 1.92, 1.92 | 414.29, 284.29, 1.82, 1.82 |
+| F, upright bar | 6, 120.6, 1.2, 6.6 | 306.05, 282.01, 1.1, 6.5 |
+| F, top bar | 7.2, 120.6, 3.6, 1.2 | 307.25, 282.01, 3.5, 1.1 |
+| F, middle bar | 7.2, 123.3, 2.4, 1.2 | 307.25, 284.71, 2.3, 1.1 |
 
 The guide marks are one background repeat (31.68 mm) apart. Only the platform
 check's test file has the F.
 
 After OpenSCAD's import, which flips y, and tile 1's move back by 300 mm, the F
-covers x from 6.03 to 10.77 mm and y from 1.47 to 8.01 mm. Its top bar reaches
+covers x from 6.05 to 10.75 mm and y from 1.49 to 7.99 mm. Its top bar reaches
 farthest right, so it reads upright and unmirrored from above. The panel covers
 x from 0 to 199.68 mm and y from 0 to 128.64 mm.
 
 Tone rectangles follow the same rules. A run at panel (10, 4.8), 1.5 mm long
 in the 0.96 mm row that starts there, at tone level 2, is written in tile 4 at
-x = 1210.03, y = 166.19, with width 1.44 and height 0.9.
+x = 1210.05, y = 166.21, with width 1.4 and height 0.86.
 
 The platform check's Benchy file with the F holds 10,640 rectangles and is
 about 744 KB. The sample `customizer/samples/benchy-atlas.svg` is the same

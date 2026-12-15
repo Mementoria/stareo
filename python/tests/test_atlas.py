@@ -35,12 +35,12 @@ BENCHY_FILES = [MARKER_FILE, SAMPLE_FILE]
 SPEC_KEYS = {'app', 'app_version', 'eye_mm', 'format', 'grid_mm', 'panel_mm', 'picture_mm',
              'seed', 'source', 'tone_levels', 'version'}
 # The trim as written in tile 1, from the worked example in docs/atlas-format.md.
-WRITTEN_GUIDE_MARKS = [(382.59, 284.27, 1.86, 1.86), (414.27, 284.27, 1.86, 1.86)]
-WRITTEN_F = [(306.03, 281.99, 1.14, 6.54), (307.23, 281.99, 3.54, 1.14),
-             (307.23, 284.69, 2.34, 1.14)]
+WRITTEN_GUIDE_MARKS = [(382.61, 284.29, 1.82, 1.82), (414.29, 284.29, 1.82, 1.82)]
+WRITTEN_F = [(306.05, 282.01, 1.1, 6.5), (307.25, 282.01, 3.5, 1.1),
+             (307.25, 284.71, 2.3, 1.1)]
 # Each color part's volume in mm3 for the file with the F, from docs/platform-check.md.
-PART_VOLUMES = [24_659.4, 3_190.7, 2_119.8, 1_113.5, 4_524.2]
-TOTAL_VOLUME = 35_607.6
+PART_VOLUMES = [24_659.4, 2_991.1, 1_986.9, 1_043.6, 4_240.6]
+TOTAL_VOLUME = 34_921.6
 
 
 def write(tmp_path: Path, trim: list[Rect], tones: list[list[Rect]],
@@ -95,8 +95,8 @@ class TestLayout:
         count, path = write(tmp_path, [], [[], [], [RUN]])
         assert count == 2   # the panel rectangle and the one run
         # Tone level 2 goes in tile 4, which starts at x = 1200. The panel's top
-        # is 161.36 mm down the window. The inset trims 0.03 mm from each side.
-        assert read_groups(path)['tone-2'] == [(1210.03, 166.19, 1.44, .9)]
+        # is 161.36 mm down the window. The inset trims 0.05 mm from each side.
+        assert read_groups(path)['tone-2'] == [(1210.05, 166.21, 1.4, .86)]
 
     def test_panel_rectangle_fills_tile_0_at_the_window_bottom(self, tmp_path):
         _, path = write(tmp_path, [], [[]])
@@ -106,7 +106,7 @@ class TestLayout:
         _, path = write(tmp_path, [], [[(2., 2., 4., .96)]], panel=(40., 30.))
         groups = read_groups(path)
         assert groups['panel'] == [(0., 260., 40., 30.)]
-        assert groups['tone-0'] == [(602.03, 262.03, 3.94, .9)]
+        assert groups['tone-0'] == [(602.05, 262.05, 3.9, .86)]
 
     def test_trim_tile_matches_the_documented_shapes(self, tmp_path):
         count, path = write(tmp_path, GUIDE_MARKS + ORIENTATION_MARKER, [[]])
@@ -214,10 +214,10 @@ class TestRefusals:
     def test_refuses_non_finite_rectangles(self, tmp_path, rect):
         refused(tmp_path, [], [[rect]], 'Non-finite')
 
-    # The last two are wider or taller than 0.06 mm, but by less than the
+    # The last two are wider or taller than 0.1 mm, but by less than the
     # five decimals the file holds.
-    @pytest.mark.parametrize('rect', [(10., 5., .05, .96), (10., 5., .06, .96), (10., 5., 1., .06),
-                                      (10., 5., .060004, .96), (10., 5., 1., .060004)])
+    @pytest.mark.parametrize('rect', [(10., 5., .06, .96), (10., 5., .1, .96), (10., 5., 1., .1),
+                                      (10., 5., .100004, .96), (10., 5., 1., .100004)])
     def test_refuses_rectangles_that_vanish_after_the_inset(self, tmp_path, rect):
         refused(tmp_path, [], [[rect]], 'vanishes')
 

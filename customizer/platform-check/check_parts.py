@@ -348,7 +348,7 @@ class MarkerFile(unittest.TestCase):
 
     def test_part_sizes(self) -> None:
         # The sizes docs/platform-check.md gives for Color 1 and Color 5 alone.
-        for m, expected in ((0, (199.68, 128.64, .96)), (4, (191.94, 123.3, .96))):
+        for m, expected in ((0, (199.68, 128.64, .96)), (4, (191.9, 123.26, .96))):
             with self.subTest(part=f'Color {m + 1}'):
                 for found, size in zip(self.parts[m].size, expected):
                     self.assertAlmostEqual(found, size, places=3)
@@ -357,12 +357,12 @@ class MarkerFile(unittest.TestCase):
         # Below the picture (y < 9.6 mm), the only white left of x = 20 mm is the F.
         marker = [(x, y) for x, y in self.parts[4].points() if x < 20 and y < 9.6]
         self.assertTrue(marker, 'no white F below the picture')
-        self.assertAlmostEqual(min(x for x, _ in marker), 6.03, places=3)
-        self.assertAlmostEqual(min(y for _, y in marker), 1.47, places=3)
+        self.assertAlmostEqual(min(x for x, _ in marker), 6.05, places=3)
+        self.assertAlmostEqual(min(y for _, y in marker), 1.49, places=3)
         # The top bar reaches farthest right, so the F is upright and unmirrored.
         top = max(y for _, y in marker)
-        self.assertAlmostEqual(top, 8.01, places=3)
-        self.assertAlmostEqual(max(x for x, y in marker if y > top - .1), 10.77, places=3)
+        self.assertAlmostEqual(top, 7.99, places=3)
+        self.assertAlmostEqual(max(x for x, y in marker if y > top - .1), 10.75, places=3)
 
     def test_layers_stack_in_recipe_order(self) -> None:
         # Green 0-0.96 mm, then red, orange and yellow one layer each; white

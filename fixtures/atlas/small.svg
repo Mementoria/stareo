@@ -4,15 +4,15 @@
 <rect x="0.00000" y="260.00000" width="40.00000" height="30.00000"/>
 </g>
 <g id="trim" fill="black">
-<rect x="305.03000" y="286.03000" width="1.86000" height="1.86000"/>
+<rect x="305.05000" y="286.05000" width="1.82000" height="1.82000"/>
 </g>
 <g id="tone-0" fill="black">
-<rect x="602.03000" y="262.03000" width="3.44000" height="0.90000"/>
-<rect x="605.53000" y="262.03000" width="4.19000" height="0.90000"/>
+<rect x="602.05000" y="262.05000" width="3.40000" height="0.86000"/>
+<rect x="605.55000" y="262.05000" width="4.15000" height="0.86000"/>
 </g>
 <g id="tone-1" fill="black">
 </g>
 <g id="tone-2" fill="black">
-<rect x="1202.03000" y="262.99000" width="7.69000" height="0.90000"/>
+<rect x="1202.05000" y="263.01000" width="7.65000" height="0.86000"/>
 </g>
 </svg>
