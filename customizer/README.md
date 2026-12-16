@@ -60,8 +60,8 @@ openscad --backend=Manifold -o benchy.3mf -D 'Hidden_Picture="Uploaded stereogra
   -D Color_Count=5 -D 'Palette="Sunset"' customizer/hidden-message.scad
 ```
 
-With no file, or with a picture that isn't a stereogram, upload mode builds a
-small sign that says "UPLOAD A STAREO SVG". `customizer/` has no `default.svg`,
+With no file, or with a picture that isn't a stereogram or one that was resized,
+upload mode builds a small sign that says "UPLOAD A STAREO SVG". `customizer/` has no `default.svg`,
 so with no file OpenSCAD also logs an error that it can't open it.
 
 To use one of CI's OpenSCAD images
@@ -132,10 +132,10 @@ The tests check:
   own layers;
 - upload mode, with the two Benchy SVGs and the edge cases in
   `fixtures/atlas/` passed in as the upload: which recipe each tone level gets,
-  that nine levels use every filament, every part's volume, closed meshes, the footprint, the orientation marker and
-  the color 3MF; that it ignores the text mode settings; and the sign it
-  builds with no upload or with another picture. Text mode must never read the
-  upload;
+  that nine levels use every filament, every part's volume, closed meshes, the
+  footprint, the orientation marker and the color 3MF; that it ignores the text
+  mode settings; and the sign it builds with no upload or with a wrong file.
+  Text mode must never read the upload;
 - the [parameter snapshot](#published-parameters-are-permanent), and that
   the customizer still accepts every published option value and both ends of
   every published range;

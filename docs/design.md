@@ -198,12 +198,13 @@ repository. Neither is on MakerWorld yet (see [Roadmap](#roadmap)).
   customizer opens in text mode, and upload mode is opt-in.
 - **Without a stereogram**, upload mode builds a small sign that says "UPLOAD A
   STAREO SVG", so it always renders something valid and fast. It shows the sign
-  unless the file has a panel at the first tile's corner, something in a tone
-  tile and nothing outside its tiles, as every stereogram does. That covers no
-  file and almost any ordinary picture, and should cover MakerWorld's
-  placeholder, which still has to be tried there. It doesn't go by the file's name: no documentation was
-  found on whether MakerWorld keeps the name `default.svg` for an uploaded file,
-  and a wrong guess would replace users' panels.
+  unless the file has something in a tone tile and everything in every tile lies
+  on the panel, as in every stereogram. That covers no file, and almost any
+  ordinary picture or resized stereogram. It should cover MakerWorld's
+  placeholder too, which still has to be tried there. It doesn't go by the
+  file's name: no documentation was found on whether MakerWorld keeps the name
+  `default.svg` for an uploaded file, and a wrong guess would replace users'
+  panels.
 - **Upload parameter:** `Stereogram_File = "default.svg";`, the name MakerWorld
   requires. The Benchy sample, `customizer/samples/benchy-atlas.svg`, ships as
   a download (the project site offers it now), not as `default.svg`. The
@@ -211,8 +212,8 @@ repository. Neither is on MakerWorld yet (see [Roadmap](#roadmap)).
   MakerWorld before a user uploads.
 - **Tile extraction:**
   `intersection() { translate([-300*k, 0]) import(Stereogram_File); square([290, 290]); }`
-  This import, and one that checks for shapes outside the tiles, are the only
-  file access. The customizer can't inspect an upload before importing it, so a
+  This import, and one that checks for shapes off the panel, are the only file
+  access. The customizer can't inspect an upload before importing it, so a
   foreign or hostile SVG yields the sign, or wrong or missing shapes.
   Containing OpenSCAD's parser and bounding its run time are left to
   MakerWorld's sandbox, as for every model that accepts uploads.

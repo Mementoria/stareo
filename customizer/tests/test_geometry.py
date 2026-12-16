@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from scad import (SMALL, color_3mf, echo, mesh_metrics, occupied_mesh_layers, prefetch,
-                  read_3mf_colors, read_stl, render, rgb)
+from scad import (FIVE_COLOR_SHADED, SMALL, color_3mf, echo, mesh_metrics, occupied_mesh_layers,
+                  prefetch, read_3mf_colors, read_stl, render, rgb)
 
 LAYER = .24
 SELECTIONS = [{'Export_Part': selection} for selection in ('All', 'Color 1', 'Color 2')]
@@ -72,6 +72,34 @@ def test_parts_meet_exactly_at_every_layer_height(customizer):
         assert mesh_metrics(path)['bad_edges'] == 0, params
         layers = read_stl(path)[0][:, 2] / params['Layer_Height']
         assert np.allclose(layers, np.round(layers), atol=1e-4), params
+
+
+# The frame and guides aren't on the coupon, so their 16 layers must not count as height.
+TALL_TRIM_COUPON = {'Color_Count': 3, 'Overlay_Finish': 'Translucent', 'Reference_Patch_Layers': 16,
+                    'Output': 'Calibration'}
+
+
+@prefetch(echo(TALL_TRIM_COUPON), render(TALL_TRIM_COUPON))
+def test_the_coupons_height_is_reported_without_the_trim(customizer):
+    top = mesh_metrics(customizer.stl(TALL_TRIM_COUPON))['bounds_mm'][1][2]
+    assert customizer.data(TALL_TRIM_COUPON)['max_height_mm'] == pytest.approx(top, abs=1e-4)
+
+
+# Text mode lists each color with its tints, as [base color, shading layers].
+# Its patterns depend on this order, so it must never change.
+TEXT_RECIPES = [
+    (FIVE_COLOR_SHADED, [(0, 0), (0, 4), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1), (3, 0), (3, 1)]),
+    ({'Color_Count': 3, 'Overlay_Finish': 'Translucent'}, [(0, 0), (0, 1), (1, 0), (1, 1)]),
+    ({'Color_Count': 3, 'Tint_Steps': 3},
+     [(0, 0), (0, 4), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3)]),
+    ({'Color_Count': 4, 'Use_Shading': False}, [(0, 0), (1, 0), (2, 0), (3, 0)]),
+]
+
+
+@prefetch(*(echo(params) for params, _ in TEXT_RECIPES))
+def test_text_mode_keeps_its_recipe_order(customizer):
+    for params, recipes in TEXT_RECIPES:
+        assert [tuple(recipe[:2]) for recipe in customizer.data(params)['recipes']] == recipes, params
 
 
 @prefetch(echo(FIVE_CALIBRATION), *map(render, FIVE_PARTS))

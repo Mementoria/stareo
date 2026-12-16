@@ -206,10 +206,18 @@ IGNORED = {'Message': 'unsupported 漢', 'Second_Line': 'A' * 50, 'Symbol': 'Sta
            'Overlay_Preview_Opacity': 90}
 
 
-@prefetch(render(upload(EDGE_CASES['small'])), render(upload(EDGE_CASES['small'], **IGNORED)))
+# With the translucent finish the trim is the tallest part, so a height that
+# left it out, as text mode does with no frame or guides, would be too low.
+TRANSLUCENT = upload(EDGE_CASES['small'], Overlay_Finish='Translucent')
+TRANSLUCENT_IGNORED = {**TRANSLUCENT, **IGNORED}
+
+
+@prefetch(render(TRANSLUCENT), render(TRANSLUCENT_IGNORED), echo(TRANSLUCENT_IGNORED))
 def test_text_settings_are_ignored(customizer: Customizer) -> None:
-    plain = customizer.stl(upload(EDGE_CASES['small']))
-    assert customizer.stl(upload(EDGE_CASES['small'], **IGNORED)).read_bytes() == plain.read_bytes()
+    plain = customizer.stl(TRANSLUCENT)
+    assert customizer.stl(TRANSLUCENT_IGNORED).read_bytes() == plain.read_bytes()
+    top = mesh_metrics(plain)['bounds_mm'][1][2]
+    assert customizer.data(TRANSLUCENT_IGNORED)['max_height_mm'] == pytest.approx(top, abs=1e-4)
 
 
 PRINT_SETTINGS = {'Layer_Height': .2, 'Foundation_Layers': 6, 'Reference_Patch_Layers': 5}
@@ -263,11 +271,13 @@ def test_text_mode_never_reads_the_upload(customizer: Customizer) -> None:
 
 
 NO_UPLOAD = {'Hidden_Picture': 'Uploaded stereogram'}
-# Ordinary pictures, as a user may upload by mistake, and as MakerWorld's own logo
-# is until something is uploaded. A stereogram has its panel in the first tile,
-# something in a tone tile and nothing outside its tiles, and each picture
-# breaks one of these: small has nothing in a tone tile, no-panel nothing in the
-# first, wide and later-gap cross gaps between tiles, and tall reaches above them.
+# Wrong files, as a user may upload by mistake, and as MakerWorld's own logo is
+# until something is uploaded. A stereogram has something in a tone tile, and
+# everything in it lies on the panel, which every tile repeats. small has
+# nothing in a tone tile. The others have something off the panel: in gaps
+# between tiles (wide, later-gap), above the tiles (tall), in a tone tile when
+# there is no panel (no-panel), and in the first tiles of a stereogram that was
+# scaled to half its size (half-size).
 PICTURES = {path.stem: path for path in sorted((DATA / 'pictures').glob('*.svg'))}
 SIGN_MM = (99.2, 35.2)
 

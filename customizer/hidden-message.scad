@@ -237,11 +237,11 @@ _recipes = !_layered ? [for(m=[0:_physical_count-1]) [m,0,false]] : concat(
  _upload ? [for(s=[0:Tint_Steps]) for(b=[0:_bases-1]) if(b>0 || s>0) _recipe(b,s)] :
  [for(b=[0:_bases-1]) for(s=[0:Tint_Steps]) if(b>0 || s>0) _recipe(b,s)]);
 _tones = len(_recipes);
-// One layer, rounded to a binary fraction less than a ten-millionth of a mm
-// away. Sums and multiples of it are exact, so each part ends exactly where the
-// next begins. With 0.2 or 0.16 itself they can differ in the last digit, and
-// the combined mesh then keeps both faces.
-_layer = round(Layer_Height*pow(2,24))/pow(2,24);
+// One layer, rounded to a binary fraction less than a billionth of a mm away.
+// Sums and multiples of it are exact, so each part ends exactly where the next
+// begins. With 0.2 or 0.16 itself they can differ in the last digit, and the
+// combined mesh then keeps both faces.
+_layer = round(Layer_Height*pow(2,32))/pow(2,32);
 _base_h = Foundation_Layers*_layer;
 _color_h = _layered ? 0 : Mosaic_Layers*_layer;
 // In shaded mode Color 1 comes from the foundation. Each later base adds one
@@ -250,7 +250,7 @@ _overlay_z = _base_h;
 _trim_material = _layered ? _shade_index : 1;
 _built_tones = _upload && Output=="Panel" ? min(_tones,_max_levels) : _tones;
 _max_stack_layers = max(concat([for(t=[0:_built_tones-1]) _recipes[t][0]+_recipes[t][1]],
- [(_upload ? Output=="Panel" : Frame!="Plain" || Convergence_Key!="None") ? Reference_Patch_Layers : 0]));
+ [Output=="Panel" && (_upload || Frame!="Plain" || Convergence_Key!="None") ? Reference_Patch_Layers : 0]));
 _top_h = _base_h+(_layered ? _max_stack_layers*_layer : _color_h);
 _hue = rands(0,360,1,Palette_Seed)[0];
 _base_palette = Palette=="Custom" ? [Color_1,Color_2,Color_3,Color_4,Color_5,Color_6,Color_7,Color_8,Color_9] :
@@ -407,26 +407,23 @@ module _tile(k) {
    square([_tile_window,_tile_window]);
  }
 }
-// What the file has outside its tiles, allowing 0.01 mm for rounding.
-module _outside_tiles() {
+// What the file has off the panel: outside the shape of the first tile, which
+// every tile repeats, allowing 0.01 mm for rounding.
+module _off_panel() {
  difference() {
    import(file=Stereogram_File);
-   for(k=[0:_max_levels+1]) translate([_tile_pitch*k-.01,-.01]) square(_tile_window+.02);
+   for(k=[0:_max_levels+1]) translate([_tile_pitch*k,0]) offset(delta=.01) _tile(0);
  }
 }
 // Covers every tile if the file is a stereogram, and nothing otherwise. Every
-// stereogram has its panel at the first tile's corner, something in a tone
-// level and nothing outside its tiles. No upload, or another kind of picture,
-// fails at least one of these. Each offset reaches far past the tiles, so any
-// shape at all decides its part.
+// stereogram has something in a tone level and nothing off its panel. No
+// upload, or another kind of picture, fails at least one of these. Each offset
+// reaches far past the tiles, so any shape at all decides its part.
 module _stereogram_area() {
  reach=100000;
  difference() {
-   intersection() {
-     offset(delta=reach) hull() intersection() { _tile(0); square(.5); }
-     offset(delta=reach) hull() for(i=[0:_max_levels-1]) _tile(2+i);
-   }
-   offset(delta=reach) hull() _outside_tiles();
+   offset(delta=reach) hull() for(i=[0:_max_levels-1]) _tile(2+i);
+   offset(delta=reach) hull() _off_panel();
  }
 }
 module _stereogram_tile(k) { intersection() { _tile(k); _stereogram_area(); } }
@@ -543,11 +540,13 @@ assert(!_layered || Reference_Patch_Layers>max(concat([0],_tint_layers)),"Refere
 assert(_upload || Output=="Calibration" || (len(_lines)>0 && _sum([for(line=_lines) len([for(g=line[0]) for(row=g) for(c=row) if(c=="1") 1])])>0),"Enter a message or choose a symbol.");
 assert(_upload || Output=="Calibration" || _glyph_scale>=2*Pixel_Size,"Message is too long for clear stereo lettering. Shorten it, split it into two lines, enlarge the panel, or use a smaller pixel size.");
 
-echo(str("PRINT: ",_physical_count," physical filaments; ",_upload ? "up to " : "",_built_tones," tones; ",
+// A panel from a file with fewer tone levels than this can be lower.
+_up_to = _upload && Output=="Panel" ? "up to " : "";
+echo(str("PRINT: ",_physical_count," physical filaments; ",_up_to,_built_tones," tones; ",
  _layered ? (_bases==1 ? "one change to the shading color" : "base colors stacked one layer each, shading on top") : "solid colors side by side",
  "; layer height ",Layer_Height," mm; foundation ends at Z=",_base_h," mm",
  _layered ? str("; first shading layer ",Foundation_Layers+1) : str("; color band ends at Z=",_base_h+_color_h," mm"),
- "; maximum height ",_top_h," mm",
+ "; maximum height ",_up_to,_top_h," mm",
  _upload ? "." : str("; guide separation ",_repeat," mm.")));
 if(_emit_data) {
  echo(META=[_cols,_rows,Pixel_Size,_pw,_ph,_margin,_footer,_base_h,_top_h,_repeat,_layered,
