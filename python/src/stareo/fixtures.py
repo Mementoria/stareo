@@ -1,7 +1,7 @@
 """Shared test data in the repository's `fixtures/` folder.
 
-The Python tests and the customizer's platform check read it, and the web
-app's tests will once the app is built.
+The Python tests, the customizer's tests and its platform check read it, and
+the web app's tests will once the app is built.
 
 - `solver/rows.json`: depth rows with every visible pair and linked group the
   solver finds. These steps use no random numbers, so another implementation
@@ -10,7 +10,7 @@ app's tests will once the app is built.
   parses.
 - `atlas/refusals.json`: writer inputs that a writer must refuse.
 - `benchy/parts.json`: each color part's volume for the two Benchy atlases, as
-  the customizer should build it.
+  the platform check's `spike.scad` builds it.
 
 Run `python -m stareo fixtures` from the repository root to regenerate them.
 """

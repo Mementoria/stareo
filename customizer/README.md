@@ -52,7 +52,7 @@ The first builds the defaults, the second a preset. The 3MF keeps each
 
 To build an uploaded stereogram, switch the mode and give the file's full path,
 since OpenSCAD looks for it next to the `.scad`. The Benchy sample has nine tone
-levels, so it needs five colors with shading to show nine tones:
+levels, which five colors with shading and the default tints show as nine tones:
 
 ```bash
 openscad --backend=Manifold -o benchy.3mf -D 'Hidden_Picture="Uploaded stereogram"' \
@@ -110,8 +110,9 @@ of their own, so `TMPDIR` must point outside the repository.
 Every render and echo export in the tests uses the same hard flags as CI,
 `--backend=Manifold --hardwarnings --check-parameters=true
 --check-parameter-ranges=true`, and never the lazy-union feature. Any `ERROR`
-or `WARNING` line in OpenSCAD's output also fails it. A full run
-starts about 230 OpenSCAD jobs in parallel and takes about two minutes on four
+or `WARNING` line in OpenSCAD's output also fails it, except the line about the
+missing `default.svg` when a test renders upload mode with no file. A full run
+starts about 250 OpenSCAD jobs in parallel and takes about three minutes on four
 cores.
 
 The tests check:
@@ -131,7 +132,7 @@ The tests check:
   own layers;
 - upload mode, with the two Benchy SVGs and the edge cases in
   `fixtures/atlas/` passed in as the upload: which recipe each tone level gets,
-  every part's volume, closed meshes, the footprint, the orientation marker and
+  that nine levels use every filament, every part's volume, closed meshes, the footprint, the orientation marker and
   the color 3MF; that it ignores the text mode settings; and the sign it
   builds with no upload or with another picture. Text mode must never read the
   upload;

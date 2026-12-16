@@ -43,7 +43,7 @@ HARD_FLAGS = ('--backend=Manifold', '--hardwarnings',
 TIMEOUT_S = 600
 # What OpenSCAD logs for an upload that isn't there. customizer/ has no
 # default.svg, so upload mode logs it until a test passes a file in.
-MISSING_UPLOAD = re.compile(r"^(?:ERROR|WARNING): Can't open file '[^'\n]*\bdefault\.svg'.*\n?", re.MULTILINE)
+MISSING_UPLOAD = re.compile(r"^(?:ERROR|WARNING): Can't open file '[^\n]*\bdefault\.svg'.*\n?", re.MULTILINE)
 HOW_TO_SET = ('Install OpenSCAD, or set the OPENSCAD environment variable to an openscad '
               'executable. To use a Docker image, set OPENSCAD to customizer/tools/openscad-docker '
               'and OPENSCAD_IMAGE to an image pinned by digest.')

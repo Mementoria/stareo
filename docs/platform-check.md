@@ -203,7 +203,7 @@ it needs no `default.svg`. It prints each part's volume, its difference from
   test the import, not MakerWorld's limits or all sixteen levels: `spike.scad`
   knows nine tone levels, so it leaves out levels 9 to 15 of
   `sixteen-levels.svg`, and `largest-panel.svg` is 290 mm square, larger than
-  the 240 × 235 mm the customizer keeps to.
+  the 240 × 235 mm that the customizer's text mode keeps to.
 
 The pinned images report an SVG file they can't open as an error, then finish
 the render without it, even with `--hardwarnings`. So the check fails any

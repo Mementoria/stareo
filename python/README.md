@@ -122,7 +122,7 @@ Run it from the repository root. It rewrites `fixtures/`:
 | `solver/rows.json` | Depth rows, with every visible pair and linked group the solver finds. These steps use no random numbers, so another implementation must match them exactly. `eye_units` is the eye separation in grid cells, and depths are in eye-depth units (see `stareo.solver.RowSettings`). |
 | `atlas/*.svg`, `atlas/cases.json` | Small valid stereogram SVGs, and how each one parses. |
 | `atlas/refusals.json` | Writer inputs that a writer must refuse. `"NaN"` and `"Infinity"` stand for those values, and `{"rect": ..., "count": n}` for n copies of one rectangle. |
-| `benchy/parts.json` | Each color part's volume for the two Benchy SVGs, as the customizer should build it. |
+| `benchy/parts.json` | Each color part's volume for the two Benchy SVGs, as the platform check's `spike.scad` builds it. The customizer gives the tone levels other recipes. |
 
 ## Run the tests
 

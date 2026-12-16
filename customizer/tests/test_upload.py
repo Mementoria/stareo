@@ -22,6 +22,7 @@ MARKER = CUSTOMIZER / 'platform-check' / 'benchy-with-marker.svg'
 EDGE_CASES = {name: REPOSITORY / 'fixtures' / 'atlas' / f'{name}.svg'
               for name in ('small', 'sixteen-levels', 'largest-panel')}
 SIXTEEN = EDGE_CASES['sixteen-levels']
+DATA = CUSTOMIZER / 'tests' / 'data'
 SVG = '{http://www.w3.org/2000/svg}'
 PITCH_MM, WINDOW_MM = 300, 290
 LAYER = .24
@@ -37,15 +38,16 @@ def upload(svg: Path, **params: Any) -> dict[str, Any]:
     return {'Hidden_Picture': 'Uploaded stereogram', 'Stereogram_File': str(svg), **params}
 
 
-# Color settings, and the recipe each gives its tones: [base color, shading
-# layers], in tone order.
+# Color settings, and the recipe each gives an upload's tones: [base color,
+# shading layers], in tone order. Every color comes before any tint, so a file
+# with fewer levels than tones still uses as many of the colors as it can.
 TWO_SHADED = ({}, [(0, 0), (0, 4), (0, 1)])
-FIVE_SHADED = (FIVE_COLOR_SHADED, [(0, 0), (0, 4), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1), (3, 0), (3, 1)])
+FIVE_SHADED = (FIVE_COLOR_SHADED, [(0, 0), (0, 4), (1, 0), (2, 0), (3, 0), (0, 1), (1, 1), (2, 1), (3, 1)])
 FOUR_SOLID = ({'Color_Count': 4, 'Use_Shading': False}, [(0, 0), (1, 0), (2, 0), (3, 0)])
-THREE_TRANSLUCENT = ({'Color_Count': 3, 'Overlay_Finish': 'Translucent'}, [(0, 0), (0, 1), (1, 0), (1, 1)])
+THREE_TRANSLUCENT = ({'Color_Count': 3, 'Overlay_Finish': 'Translucent'}, [(0, 0), (1, 0), (0, 1), (1, 1)])
 # 33 tones, more than a file can have levels, so only the first 16 are used.
 MOST_TONES = ({'Color_Count': 9, 'Tint_Steps': 3},
-              [(0, 0), (0, 4)] + [(b, s) for b in range(8) for s in range(4) if (b, s) != (0, 0)])
+              [(0, 0), (0, 4)] + [(b, s) for s in range(4) for b in range(8) if (b, s) != (0, 0)])
 COLORS = {'two-shaded': TWO_SHADED, 'five-shaded': FIVE_SHADED, 'four-solid': FOUR_SOLID,
           'three-translucent': THREE_TRANSLUCENT, 'most-tones': MOST_TONES}
 
@@ -109,12 +111,13 @@ def on_layers(path: Path) -> bool:
 
 
 @pytest.mark.parametrize('name', list(COLORS))
-@prefetch(*(echo(params) for params, _ in COLORS.values()),
+@prefetch(*(echo(upload(SIXTEEN, **params)) for params, _ in COLORS.values()),
           *(render(part) for colors in COLORS.values() for part in filled_parts(SIXTEEN, colors)))
 def test_each_level_gets_its_recipe(customizer: Customizer, name: str) -> None:
     params, recipes = COLORS[name]
     count, shaded = params.get('Color_Count', 2), params.get('Use_Shading', True)
-    assert [tuple(recipe[:2]) for recipe in customizer.data(params)['recipes']] == recipes
+    data = customizer.data(upload(SIXTEEN, **params))
+    assert [tuple(recipe[:2]) for recipe in data['recipes']] == recipes
     filled = filled_parts(SIXTEEN, COLORS[name])
     paths = {part['Export_Part']: customizer.stl(part) for part in filled}
     _, _, levels = read_atlas(SIXTEEN)
@@ -124,10 +127,27 @@ def test_each_level_gets_its_recipe(customizer: Customizer, name: str) -> None:
         found = [occupied_mesh_layers(paths[f'Color {m}'], swatch=run) if f'Color {m}' in paths else set()
                  for m in range(2, count + 1)]
         assert found == expected, f'tone level {i}'
+    # The fixture has no trim, but the height allows for one, since every real file has it.
+    top = max(read_stl(path)[0][:, 2].max() for path in paths.values())
+    trim = (FOUNDATION_LAYERS + (TRIM_LAYERS if shaded else MOSAIC_LAYERS)) * LAYER
+    assert data['max_height_mm'] == pytest.approx(max(top, trim), abs=1e-4)
+
+
+EVERY_COLOR = [upload(SAMPLE, Color_Count=count, Palette='Sunset', Tint_Steps=tints)
+               for count, tints in ((5, 2), (5, 3), (7, 1), (9, 1), (9, 3))]
+
+
+@prefetch(*map(color_3mf, EVERY_COLOR))
+def test_nine_levels_use_every_filament(customizer: Customizer) -> None:
+    for params in EVERY_COLOR:
+        colors = read_3mf_colors(customizer.threemf(params))
+        assert len(colors) == params['Color_Count'], (params['Color_Count'], params['Tint_Steps'])
 
 
 BUILDS = {'sample': (SAMPLE, FIVE_SHADED), 'sample-two-colors': (SAMPLE, TWO_SHADED),
           'sample-solid': (SAMPLE, FOUR_SOLID), 'marker': (MARKER, FIVE_SHADED),
+          # The format allows a tone level with nothing in it, the first one included.
+          'empty-first-level': (DATA / 'empty-first-level.svg', FIVE_SHADED),
           **{name: (svg, FIVE_SHADED) for name, svg in EDGE_CASES.items()}}
 
 
@@ -182,7 +202,8 @@ def test_color_3mf_carries_the_palette(customizer: Customizer) -> None:
 IGNORED = {'Message': 'unsupported 漢', 'Second_Line': 'A' * 50, 'Symbol': 'Star', 'Frame': 'Plain',
            'Field_Width': 120, 'Field_Height': 64, 'Pattern': 'Vertical weave', 'Convergence_Key': 'None',
            'Stroke_Width': 100, 'Depth_Polarity': 'Inset', 'Depth_Strength': 1, 'R_Leg_Style': 'Pixel steps',
-           'Key_Size': 5, 'Pixel_Size': 1.6, 'Repeat_Spacing': 25, 'Pattern_Seed': 1, 'Match_Filter': 'On'}
+           'Key_Size': 5, 'Pixel_Size': 1.6, 'Repeat_Spacing': 25, 'Pattern_Seed': 1, 'Match_Filter': 'On',
+           'Overlay_Preview_Opacity': 90}
 
 
 @prefetch(render(upload(EDGE_CASES['small'])), render(upload(EDGE_CASES['small'], **IGNORED)))
@@ -200,13 +221,23 @@ def test_print_settings_still_apply(customizer: Customizer) -> None:
     assert bounds[1] == pytest.approx([40, 30, (6 + 5) * .2], abs=1e-4)
 
 
-CALIBRATION = {**FIVE_COLOR_SHADED, 'Output': 'Calibration'}
+# The trim isn't on the coupon, so its 16 layers must not count as height.
+CALIBRATION = {'Color_Count': 3, 'Overlay_Finish': 'Translucent', 'Reference_Patch_Layers': 16,
+               'Output': 'Calibration'}
+CALIBRATION_PARTS = parts(SAMPLE, CALIBRATION)
 
 
-@prefetch(render(CALIBRATION), render(upload(SAMPLE, **CALIBRATION)))
-def test_calibration_is_the_same_in_both_modes(customizer: Customizer) -> None:
-    coupon = customizer.stl(upload(SAMPLE, **CALIBRATION))
-    assert coupon.read_bytes() == customizer.stl(CALIBRATION).read_bytes()
+@prefetch(echo(upload(SAMPLE, **CALIBRATION)), *map(render, CALIBRATION_PARTS))
+def test_calibration_shows_the_recipes_in_tone_order(customizer: Customizer) -> None:
+    data = customizer.data(upload(SAMPLE, **CALIBRATION))
+    paths = [customizer.stl(part) for part in CALIBRATION_PARTS]
+    recipes = THREE_TRANSLUCENT[1]
+    for tone, recipe in enumerate(recipes):
+        swatch = (4 + tone * 14, 3, 14 + tone * 14, 15)
+        found = [occupied_mesh_layers(path, swatch=swatch) for path in paths[1:]]
+        assert found == expected_layers(recipe, 3, True), tone
+    top = max(read_stl(path)[0][:, 2].max() for path in paths)
+    assert data['max_height_mm'] == pytest.approx(top, abs=1e-4)
 
 
 @prefetch(echo(upload(SAMPLE, Output='Depth proof')))
@@ -224,10 +255,11 @@ def test_text_mode_never_reads_the_upload(customizer: Customizer) -> None:
 
 NO_UPLOAD = {'Hidden_Picture': 'Uploaded stereogram'}
 # Ordinary pictures, as a user may upload by mistake, and as MakerWorld's own logo
-# is until something is uploaded. The small one has shapes only where the panel's
-# and the trim's tiles are. The wide one also crosses tone tiles, and the gaps
-# between tiles, which are empty in every stereogram.
-OTHER_PICTURES = [CUSTOMIZER / 'tests' / 'data' / f'{name}-picture.svg' for name in ('small', 'wide')]
+# is until something is uploaded. A stereogram has its panel in the first tile,
+# something in a tone tile and nothing outside its tiles, and each picture
+# breaks one of these: small has nothing in a tone tile, no-panel nothing in the
+# first, wide and later-gap cross gaps between tiles, and tall reaches above them.
+PICTURES = {path.stem: path for path in sorted((DATA / 'pictures').glob('*.svg'))}
 SIGN_MM = (99.2, 35.2)
 
 
@@ -247,8 +279,51 @@ def test_without_an_upload_it_builds_a_sign(customizer: Customizer) -> None:
                    (FOUNDATION_LAYERS + MOSAIC_LAYERS) * LAYER)
 
 
-@pytest.mark.parametrize('picture', OTHER_PICTURES, ids=['small', 'wide'])
-@prefetch(render(NO_UPLOAD, missing_upload=True), *(render(upload(picture)) for picture in OTHER_PICTURES))
-def test_another_picture_builds_the_same_sign(customizer: Customizer, picture: Path) -> None:
+@pytest.mark.parametrize('name', list(PICTURES))
+@prefetch(render(NO_UPLOAD, missing_upload=True), *(render(upload(picture)) for picture in PICTURES.values()))
+def test_another_picture_builds_the_same_sign(customizer: Customizer, name: str) -> None:
     sign = customizer.stl(NO_UPLOAD, missing_upload=True)
-    assert customizer.stl(upload(picture)).read_bytes() == sign.read_bytes()
+    assert customizer.stl(upload(PICTURES[name])).read_bytes() == sign.read_bytes()
+
+
+# The sign's letters as they must look from above, one character per 1.6 mm cell.
+SIGN_TEXT = """
+#...#.####..#......###...###..####.......###.............
+#...#.#...#.#.....#...#.#...#.#...#.....#...#............
+#...#.#...#.#.....#...#.#...#.#...#.....#...#............
+#...#.####..#.....#...#.#####.#...#.....#####............
+#...#.#.....#.....#...#.#...#.#...#.....#...#............
+#...#.#.....#.....#...#.#...#.#...#.....#...#............
+.###..#.....#####..###..#...#.####......#...#............
+.........................................................
+.........................................................
+.........................................................
+.####.#####..###..####..#####..###.......####.#...#..####
+#.......#...#...#.#...#.#.....#...#.....#.....#...#.#....
+#.......#...#...#.#...#.#.....#...#.....#.....#...#.#....
+.###....#...#####.####..####..#...#......###..#...#.#.###
+....#...#...#...#.#.#...#.....#...#.........#.#...#.#...#
+....#...#...#...#.#..#..#.....#...#.........#..#.#..#...#
+####....#...#...#.#...#.#####..###......####....#....###.
+""".strip('\n').splitlines()
+SIGN_LETTERS = {**NO_UPLOAD, 'Export_Part': 'Color 2'}
+
+
+def filled_from_above(path: Path, x: float, y: float) -> bool:
+    """Whether the mesh's top face covers the point (x, y)."""
+    vertices, faces = read_stl(path)
+    triangles = vertices[faces]
+    top = triangles[np.all(triangles[:, :, 2] > vertices[:, 2].max() - 1e-4, axis=1)][:, :, :2]
+    edges = np.roll(top, -1, axis=1) - top
+    to_point = np.array([x, y]) - top
+    sides = edges[:, :, 0] * to_point[:, :, 1] - edges[:, :, 1] * to_point[:, :, 0]
+    return bool(np.any(np.all(sides >= 0, axis=1) | np.all(sides <= 0, axis=1)))
+
+
+@prefetch(render(SIGN_LETTERS, missing_upload=True))
+def test_the_sign_can_be_read(customizer: Customizer) -> None:
+    path = customizer.stl(SIGN_LETTERS, missing_upload=True)
+    rows = len(SIGN_TEXT)
+    found = [''.join('#' if filled_from_above(path, 4 + (column + .5) * 1.6, 4 + (rows - row - .5) * 1.6) else '.'
+                     for column in range(len(SIGN_TEXT[0]))) for row in range(rows)]
+    assert found == SIGN_TEXT
