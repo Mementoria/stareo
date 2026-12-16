@@ -221,6 +221,15 @@ def test_print_settings_still_apply(customizer: Customizer) -> None:
     assert bounds[1] == pytest.approx([40, 30, (6 + 5) * .2], abs=1e-4)
 
 
+THIN_LAYERS = [upload(SAMPLE, **FIVE_COLOR_SHADED, Layer_Height=height) for height in (.16, .2)]
+
+
+@prefetch(*map(render, THIN_LAYERS))
+def test_parts_meet_exactly_at_thinner_layers(customizer: Customizer) -> None:
+    for params in THIN_LAYERS:
+        assert mesh_metrics(customizer.stl(params))['bad_edges'] == 0, params['Layer_Height']
+
+
 # The trim isn't on the coupon, so its 16 layers must not count as height.
 CALIBRATION = {'Color_Count': 3, 'Overlay_Finish': 'Translucent', 'Reference_Patch_Layers': 16,
                'Output': 'Calibration'}

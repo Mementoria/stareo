@@ -237,8 +237,13 @@ _recipes = !_layered ? [for(m=[0:_physical_count-1]) [m,0,false]] : concat(
  _upload ? [for(s=[0:Tint_Steps]) for(b=[0:_bases-1]) if(b>0 || s>0) _recipe(b,s)] :
  [for(b=[0:_bases-1]) for(s=[0:Tint_Steps]) if(b>0 || s>0) _recipe(b,s)]);
 _tones = len(_recipes);
-_base_h = Foundation_Layers*Layer_Height;
-_color_h = _layered ? 0 : Mosaic_Layers*Layer_Height;
+// One layer, rounded to a binary fraction less than a ten-millionth of a mm
+// away. Sums and multiples of it are exact, so each part ends exactly where the
+// next begins. With 0.2 or 0.16 itself they can differ in the last digit, and
+// the combined mesh then keeps both faces.
+_layer = round(Layer_Height*pow(2,24))/pow(2,24);
+_base_h = Foundation_Layers*_layer;
+_color_h = _layered ? 0 : Mosaic_Layers*_layer;
 // In shaded mode Color 1 comes from the foundation. Each later base adds one
 // cumulative layer; the shade begins as soon as a chip's last base is complete.
 _overlay_z = _base_h;
@@ -246,7 +251,7 @@ _trim_material = _layered ? _shade_index : 1;
 _built_tones = _upload && Output=="Panel" ? min(_tones,_max_levels) : _tones;
 _max_stack_layers = max(concat([for(t=[0:_built_tones-1]) _recipes[t][0]+_recipes[t][1]],
  [(_upload ? Output=="Panel" : Frame!="Plain" || Convergence_Key!="None") ? Reference_Patch_Layers : 0]));
-_top_h = _base_h+(_layered ? _max_stack_layers*Layer_Height : _color_h);
+_top_h = _base_h+(_layered ? _max_stack_layers*_layer : _color_h);
 _hue = rands(0,360,1,Palette_Seed)[0];
 _base_palette = Palette=="Custom" ? [Color_1,Color_2,Color_3,Color_4,Color_5,Color_6,Color_7,Color_8,Color_9] :
  Palette=="Ocean" ? ["#124B7A","#3CA6AA","#ECAD49","#DB5B65","#623D82","#ADCDE5","#265441","#25283A","#FFFFFF"] :
@@ -469,12 +474,12 @@ module _material_geometry(m) {
    // longer share these walls exactly.
    if(m>0 && m<_shade_index)
    for(t=[0:_tones-1]) if(_recipes[t][0]>=m)
-   translate([0,0,_base_h+(m-1)*Layer_Height]) linear_extrude(Layer_Height) _tone_shape(t);
+   translate([0,0,_base_h+(m-1)*_layer]) linear_extrude(_layer) _tone_shape(t);
    if(m==_shade_index) {
      for(t=[0:_tones-1]) if(_recipes[t][1]>0)
-     translate([0,0,_base_h+_recipes[t][0]*Layer_Height])
-     linear_extrude(_recipes[t][1]*Layer_Height) _tone_shape(t);
-     translate([0,0,_base_h]) linear_extrude(Reference_Patch_Layers*Layer_Height) _trim_shape();
+     translate([0,0,_base_h+_recipes[t][0]*_layer])
+     linear_extrude(_recipes[t][1]*_layer) _tone_shape(t);
+     translate([0,0,_base_h]) linear_extrude(Reference_Patch_Layers*_layer) _trim_shape();
    }
  } else {
    for(t=[0:_tones-1]) if(_recipes[t][0]==m)
@@ -495,11 +500,11 @@ module calibration() {
    for(t=[0:_tones-1]) {
      if(_layered) {
        if(m>0 && m<_shade_index && _recipes[t][0]>=m)
-       translate([4+(t%cols)*14,3+floor(t/cols)*18,_base_h+(m-1)*Layer_Height])
-       cube([10,12,Layer_Height]);
+       translate([4+(t%cols)*14,3+floor(t/cols)*18,_base_h+(m-1)*_layer])
+       cube([10,12,_layer]);
        if(m==_shade_index && _recipes[t][1]>0)
-       translate([4+(t%cols)*14,3+floor(t/cols)*18,_base_h+_recipes[t][0]*Layer_Height])
-       cube([10,12,_recipes[t][1]*Layer_Height]);
+       translate([4+(t%cols)*14,3+floor(t/cols)*18,_base_h+_recipes[t][0]*_layer])
+       cube([10,12,_recipes[t][1]*_layer]);
      } else if(_recipes[t][0]==m)
        translate([4+(t%cols)*14,3+floor(t/cols)*18,_base_h]) cube([10,12,_color_h]);
    }
@@ -508,7 +513,7 @@ module calibration() {
 module depth_proof() {
  // Deliberately reveals the mask; this is a diagnostic, not a stereogram print.
  for(y=[0:_rows-1]) for(x=[0:_cols-1]) if(_mask((x+.5)*Pixel_Size,(y+.5)*Pixel_Size))
- translate([x*Pixel_Size,(_rows-y-1)*Pixel_Size,0]) cube([Pixel_Size,Pixel_Size,Layer_Height]);
+ translate([x*Pixel_Size,(_rows-y-1)*Pixel_Size,0]) cube([Pixel_Size,Pixel_Size,_layer]);
 }
 
 assert(_upload || Hidden_Picture=="Text and symbols","Choose Text and symbols or Uploaded stereogram.");
