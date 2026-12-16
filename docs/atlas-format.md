@@ -232,18 +232,22 @@ A file passes only if:
 
 ## How the customizer reads the file
 
-The customizer, `customizer/hidden-message.scad`, will read the file only in
-upload mode. Only its text mode is in the repository now: upload mode, as
-described here, is built after the [platform check](platform-check.md). Until
-then, `customizer/platform-check/spike.scad` reads the tiles this way.
+The customizer, `customizer/hidden-message.scad`, reads the file only in upload
+mode. The [platform check](platform-check.md)'s `spike.scad` reads the tiles the
+same way.
 
 - **Upload parameter.** `Stereogram_File = "default.svg";`, the name MakerWorld
   requires for an upload. As far as is known, creators can't ship their own
   `default.svg`: MakerWorld uses a built-in placeholder until a user uploads a
-  file, and the platform check records what it does. So the customizer opens
-  in text mode, upload mode is opt-in, and with no upload it must still render
-  something valid and fast. The Benchy sample,
+  file, its logo at the time of the platform check. So the customizer opens in
+  text mode, and upload mode is opt-in. The Benchy sample,
   `customizer/samples/benchy-atlas.svg`, ships as a download.
+- **No stereogram.** Every file in this format has something in a tone tile, and
+  nothing in the 10 mm gaps between tiles. When tiles 2 to 17 are all empty, or
+  a gap isn't, the customizer ignores the file and builds a small sign that says
+  "UPLOAD A STAREO SVG". That covers no file and ordinary pictures, small or
+  wide. It doesn't go by the file's name, since MakerWorld may keep the name
+  `default.svg` for an uploaded file.
 - **Tile extraction.** Each tile is cut out of the import with the 290 mm
   window:
 
@@ -256,11 +260,13 @@ then, `customizer/platform-check/spike.scad` reads the tiles this way.
   }
   ```
 
-  This is the only file access. OpenSCAD can't read `<desc>`, so the
-  customizer relies only on the fixed constants above.
+  The file is read only through this import and the one that checks the gaps
+  between tiles. OpenSCAD can't read `<desc>`, so the customizer relies only on
+  the fixed constants above.
 - **Geometry.** Tile 0 becomes the Color 1 foundation. Tile 1 uses the trim
   recipe. Tone level *i*, in tile 2 + *i*, uses recipe *i* mod *T*, where *T*
-  is the number of recipes the color settings produce. Both copies of a pair
+  is the number of recipes the color settings produce. The recipes' order is
+  the customizer's own, and differs from `spike.scad`'s. Both copies of a pair
   share a tone level, so pairs keep matching colors; merging levels only
   lengthens runs. Each color becomes a filament, and `color()` stays outside
   boolean operations.

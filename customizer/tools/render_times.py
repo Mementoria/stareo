@@ -1,10 +1,12 @@
-"""Time full renders of the customizer and of the platform check's model.
+"""Time full renders of the customizer, in both modes, and of the platform check's model.
 
     python customizer/tools/render_times.py [--runs N]
 
-Renders hidden-message.scad with its defaults, and spike.scad with Export Part
-set to All and customizer/platform-check/benchy-with-marker.svg passed in as
-the upload, N times each (3 by default), to STL files in a temporary folder.
+Renders hidden-message.scad with its defaults, the same file in upload mode with
+customizer/samples/benchy-atlas.svg as the upload and five colors, and
+spike.scad with Export Part set to All and
+customizer/platform-check/benchy-with-marker.svg as the upload, N times each
+(3 by default), to STL files in a temporary folder.
 Every render uses the hard flags that the customizer tests use. Prints a
 Markdown table of the median, fastest and slowest wall times, and of the
 "Total rendering time" that OpenSCAD prints. That time covers building the
@@ -61,9 +63,14 @@ class Timing:
 
 
 def models() -> list[Model]:
+    sample = json.dumps(str(CUSTOMIZER / 'samples' / 'benchy-atlas.svg'), ensure_ascii=False)
     marker = json.dumps(str(CUSTOMIZER / 'platform-check' / 'benchy-with-marker.svg'), ensure_ascii=False)
     return [
         Model('hidden-message.scad, defaults', CUSTOMIZER / 'hidden-message.scad'),
+        Model('hidden-message.scad, upload mode with benchy-atlas.svg and five colors',
+              CUSTOMIZER / 'hidden-message.scad',
+              ('-D', 'Hidden_Picture="Uploaded stereogram"', '-D', f'Stereogram_File={sample}',
+               '-D', 'Color_Count=5')),
         Model('spike.scad (Export Part All) with benchy-with-marker.svg',
               CUSTOMIZER / 'platform-check' / 'spike.scad',
               ('-D', 'Export_Part="All"', '-D', f'Stereogram_File={marker}')),

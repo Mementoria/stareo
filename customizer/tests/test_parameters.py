@@ -31,7 +31,8 @@ def published_values(parameters: Iterable[Mapping[str, Any]]) -> dict[str, dict[
 
     One set has every range at its minimum and one at its maximum. Option set
     i gives each parameter with options its option i, or its first option once
-    it has no more, on top of OPTION_BASE.
+    it has no more, on top of OPTION_BASE. Those sets stay in text mode, which
+    uses every parameter, and one more set is in upload mode.
     """
     parameters = list(parameters)
     ranged = [parameter for parameter in parameters if 'min' in parameter]
@@ -41,7 +42,8 @@ def published_values(parameters: Iterable[Mapping[str, Any]]) -> dict[str, dict[
     for i in range(max(len(parameter['options']) for parameter in listed)):
         sets[f'option {i + 1}'] = {**OPTION_BASE, **{
             parameter['name']: parameter['options'][i if i < len(parameter['options']) else 0]
-            for parameter in listed}}
+            for parameter in listed}, 'Hidden_Picture': 'Text and symbols'}
+    sets['upload mode'] = {**OPTION_BASE, 'Hidden_Picture': 'Uploaded stereogram'}
     return sets
 
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -40,6 +41,9 @@ PRESET_FILE = CUSTOMIZER / 'hidden-message.json'
 HARD_FLAGS = ('--backend=Manifold', '--hardwarnings',
               '--check-parameters=true', '--check-parameter-ranges=true')
 TIMEOUT_S = 600
+# What OpenSCAD logs for an upload that isn't there. customizer/ has no
+# default.svg, so upload mode logs it until a test passes a file in.
+MISSING_UPLOAD = re.compile(r"^(?:ERROR|WARNING): Can't open file '[^'\n]*\bdefault\.svg'.*\n?", re.MULTILINE)
 HOW_TO_SET = ('Install OpenSCAD, or set the OPENSCAD environment variable to an openscad '
               'executable. To use a Docker image, set OPENSCAD to customizer/tools/openscad-docker '
               'and OPENSCAD_IMAGE to an image pinned by digest.')
@@ -130,13 +134,17 @@ def define(params: Mapping[str, Any] | None) -> list[str]:
 
 
 def run_openscad(executable: str, output: Path, params: Mapping[str, Any] | None = None, *,
-                 preset: str | None = None, options: Iterable[str] = ()) -> str:
+                 preset: str | None = None, options: Iterable[str] = (),
+                 missing_upload: bool = False) -> str:
     """Export `output` with the hard flags and return OpenSCAD's log.
 
     Raises OpenSCADError on a non-zero exit, on any ERROR or WARNING line, or
     when the output is missing: some builds exit successfully after a failed
     assertion during an echo export. Also raises it for a preset name that
     isn't in the presets file, which OpenSCAD would quietly ignore.
+
+    With `missing_upload`, the upload must be missing: the line that says so is
+    expected, and any other error or warning still fails.
     """
     if preset is not None and preset not in presets():
         raise OpenSCADError(f'{PRESET_FILE.name} has no preset named {preset!r}. '
@@ -155,7 +163,12 @@ def run_openscad(executable: str, output: Path, params: Mapping[str, Any] | None
     log = result.stdout + result.stderr
     if output.suffix == '.echo' and output.exists():
         log += output.read_text(encoding='utf-8', errors='replace')
-    if result.returncode or 'ERROR:' in log or 'WARNING:' in log or not output.exists():
+    problems = log
+    if missing_upload:
+        problems, missing = MISSING_UPLOAD.subn('', log)
+        if not missing:
+            raise OpenSCADError(f'{log}\nOpenSCAD did not report a missing upload.')
+    if result.returncode or 'ERROR:' in problems or 'WARNING:' in problems or not output.exists():
         raise OpenSCADError(f'{log}\nOpenSCAD exited with {result.returncode}: '
                             f'{" ".join(command[1:])}')
     return log
@@ -269,18 +282,22 @@ class Customizer:
         return self._submit(job_key('echo', params, preset=preset, run=run), work, background)
 
     def _export_job(self, suffix: str, params: Mapping[str, Any] | None, preset: str | None,
-                    options: tuple[str, ...], background: bool = False) -> Future:
+                    options: tuple[str, ...], background: bool = False,
+                    missing_upload: bool = False) -> Future:
         params = dict(params or {})
 
         def work(executable: str) -> Path:
             output = self._output(suffix)
-            run_openscad(executable, output, params, preset=preset, options=options)
+            run_openscad(executable, output, params, preset=preset, options=options,
+                         missing_upload=missing_upload)
             return output
-        return self._submit(job_key(suffix, params, preset=preset, options=options), work, background)
+        key = job_key(suffix, params, preset=preset, options=options, missing_upload=missing_upload)
+        return self._submit(key, work, background)
 
     def _stl_job(self, params: Mapping[str, Any] | None, preset: str | None,
-                 background: bool = False) -> Future:
-        return self._export_job('.stl', params, preset, ('--export-format', 'binstl'), background)
+                 background: bool = False, missing_upload: bool = False) -> Future:
+        return self._export_job('.stl', params, preset, ('--export-format', 'binstl'), background,
+                                missing_upload)
 
     def _3mf_job(self, params: Mapping[str, Any] | None, preset: str | None,
                  options: tuple[str, ...], background: bool = False) -> Future:
@@ -299,9 +316,13 @@ class Customizer:
         """
         return self._echo_job(params, preset, run).result()
 
-    def stl(self, params: Mapping[str, Any] | None = None, *, preset: str | None = None) -> Path:
-        """A binary STL of the model, from parameters or a named preset."""
-        return self._stl_job(params, preset).result()
+    def stl(self, params: Mapping[str, Any] | None = None, *, preset: str | None = None,
+            missing_upload: bool = False) -> Path:
+        """A binary STL of the model, from parameters or a named preset.
+
+        With `missing_upload`, the parameters must leave upload mode without a file.
+        """
+        return self._stl_job(params, preset, missing_upload=missing_upload).result()
 
     def threemf(self, params: Mapping[str, Any] | None = None, *, preset: str | None = None,
                 options: tuple[str, ...] = ()) -> Path:
@@ -318,7 +339,8 @@ class Customizer:
             if kind == 'data':
                 self._echo_job(spec.get('params'), spec.get('preset'), spec.get('run', 0), True)
             elif kind == 'stl':
-                self._stl_job(spec.get('params'), spec.get('preset'), True)
+                self._stl_job(spec.get('params'), spec.get('preset'), True,
+                              spec.get('missing_upload', False))
             elif kind == '3mf':
                 self._3mf_job(spec.get('params'), spec.get('preset'), tuple(spec.get('options', ())), True)
             elif kind == 'parameters':
@@ -340,8 +362,9 @@ def echo(params: Mapping[str, Any] | None = None, preset: str | None = None,
     return 'data', {'params': dict(params or {}), 'preset': preset, 'run': run}
 
 
-def render(params: Mapping[str, Any] | None = None, preset: str | None = None) -> tuple[str, dict[str, Any]]:
-    return 'stl', {'params': dict(params or {}), 'preset': preset}
+def render(params: Mapping[str, Any] | None = None, preset: str | None = None,
+           missing_upload: bool = False) -> tuple[str, dict[str, Any]]:
+    return 'stl', {'params': dict(params or {}), 'preset': preset, 'missing_upload': missing_upload}
 
 
 def parameter_export() -> tuple[str, dict[str, Any]]:

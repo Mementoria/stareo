@@ -1,18 +1,21 @@
 # Customizer
 
 `hidden-message.scad` is Stareo's customizer for MakerWorld's Parametric Model
-Maker: one self-contained OpenSCAD file that hides a message in a printable
-multicolor autostereogram panel. Users type one or two lines of text and can
-add a symbol, then choose 2 to 9 filament colors, a palette and optional
-shading, which layers the last color over the others for extra tones. The
-file draws its own letters and symbols, so it needs no fonts or libraries. Its
-`Output` setting also builds a calibration coupon, and a depth proof that
-shows the hidden shapes.
+Maker: one self-contained OpenSCAD file that builds a printable multicolor
+autostereogram panel. Its first setting, `Hidden_Picture`, picks one of two
+modes:
 
-This is text mode. Upload mode, which builds the panel from a stereogram SVG
-made by the web app, isn't in `hidden-message.scad` yet: it follows the
-[platform check](../docs/platform-check.md), which finds out how MakerWorld
-handles an uploaded SVG. [Customizer](../docs/design.md#customizer) in the
+- **Text and symbols** (text mode, the default): users type one or two lines of
+  text and can add a symbol, which the panel hides. The file draws its own
+  letters and symbols, so it needs no fonts or libraries.
+- **Uploaded stereogram** (upload mode): the panel comes from a stereogram SVG
+  in the [atlas format](../docs/atlas-format.md), which the web app will make.
+  Settings marked "text mode only" do nothing here.
+
+In both, users choose 2 to 9 filament colors, a palette and optional shading,
+which layers the last color over the others for extra tones. The `Output`
+setting also builds a calibration coupon and, in text mode, a depth proof that
+shows the hidden shapes. [Customizer](../docs/design.md#customizer) in the
 design describes both modes.
 
 ## Files
@@ -21,7 +24,7 @@ design describes both modes.
 |---|---|
 | `hidden-message.scad` | The customizer, the one file uploaded to MakerWorld. |
 | `hidden-message.json` | Its nine presets. OpenSCAD's Customizer lists them because the file sits next to the `.scad` with the same name. |
-| `samples/benchy-atlas.svg` | The real-model Benchy stereogram SVG, the sample that users will download for upload mode. The Python reference writes it. |
+| `samples/benchy-atlas.svg` | The real-model Benchy stereogram SVG, the sample to try upload mode with. The Python reference writes it. |
 | `platform-check/` | `spike.scad`, a minimal upload-mode customizer for the platform check; `check_parts.py`, its local check; and `benchy-with-marker.svg`, the Benchy SVG with an orientation marker. |
 | `tests/` | The customizer's tests. `scad.py` runs OpenSCAD for them, and `data/parameters.json` is the [parameter snapshot](#published-parameters-are-permanent), which `update_parameters.py` regenerates. |
 | `tools/lint.py` | The [lint](#lint) for MakerWorld's limits. |
@@ -45,7 +48,23 @@ openscad --backend=Manifold -o heart.3mf -p customizer/hidden-message.json \
 
 The first builds the defaults, the second a preset. The 3MF keeps each
 `color()` as its own color, one per filament. Set single parameters with
-`-D`, for example `-D 'Message="HI"'`. To use one of CI's OpenSCAD images
+`-D`, for example `-D 'Message="HI"'`.
+
+To build an uploaded stereogram, switch the mode and give the file's full path,
+since OpenSCAD looks for it next to the `.scad`. The Benchy sample has nine tone
+levels, so it needs five colors with shading to show nine tones:
+
+```bash
+openscad --backend=Manifold -o benchy.3mf -D 'Hidden_Picture="Uploaded stereogram"' \
+  -D "Stereogram_File=\"$PWD/customizer/samples/benchy-atlas.svg\"" \
+  -D Color_Count=5 -D 'Palette="Sunset"' customizer/hidden-message.scad
+```
+
+With no file, or with a picture that isn't a stereogram, upload mode builds a
+small sign that says "UPLOAD A STAREO SVG". `customizer/` has no `default.svg`,
+so with no file OpenSCAD also logs an error that it can't open it.
+
+To use one of CI's OpenSCAD images
 instead, set it up as below and run `"$OPENSCAD"` in place of `openscad`, from
 a folder outside the repository and with the paths changed to match: the
 wrapper can't write into the repository.
@@ -92,7 +111,7 @@ Every render and echo export in the tests uses the same hard flags as CI,
 `--backend=Manifold --hardwarnings --check-parameters=true
 --check-parameter-ranges=true`, and never the lazy-union feature. Any `ERROR`
 or `WARNING` line in OpenSCAD's output also fails it. A full run
-starts about 160 OpenSCAD jobs in parallel and takes about two minutes on four
+starts about 230 OpenSCAD jobs in parallel and takes about two minutes on four
 cores.
 
 The tests check:
@@ -110,6 +129,12 @@ The tests check:
   gives; and every preset name the docs use exists;
 - the color 3MF that OpenSCAD writes: exactly the palette's colors, each on its
   own layers;
+- upload mode, with the two Benchy SVGs and the edge cases in
+  `fixtures/atlas/` passed in as the upload: which recipe each tone level gets,
+  every part's volume, closed meshes, the footprint, the orientation marker and
+  the color 3MF; that it ignores the text mode settings; and the sign it
+  builds with no upload or with another picture. Text mode must never read the
+  upload;
 - the [parameter snapshot](#published-parameters-are-permanent), and that
   the customizer still accepts every published option value and both ends of
   every published range;
@@ -163,9 +188,10 @@ rules come from MakerWorld's limits as the design records them (see
 python customizer/tools/render_times.py [--runs N]
 ```
 
-It renders `hidden-message.scad` with its defaults, and `spike.scad` with
-Export Part set to All and `benchy-with-marker.svg` as the upload, N times
-each (3 by default), with the hard flags. It prints a Markdown table of the
+It renders `hidden-message.scad` with its defaults, the same file in upload
+mode with `benchy-atlas.svg` and five colors, and `spike.scad` with Export Part
+set to All and `benchy-with-marker.svg` as the upload, N times each (3 by
+default), with the hard flags. It prints a Markdown table of the
 median, fastest and slowest wall times, and of the "Total rendering time" that
 OpenSCAD reports, which covers building the geometry only. In CI, the table
 goes to the job summary. The times are informational for now: the script

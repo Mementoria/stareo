@@ -187,17 +187,23 @@ is named `stareo-atlas`, version 2.
 
 The customizer is `customizer/hidden-message.scad`, one self-contained file
 for MakerWorld's Parametric Model Maker. It keeps its text-and-symbols designs
-and adds an upload mode for stereograms from the web app. Text mode is in the
-repository now. Upload mode is built after the platform check, and published
-only if the check is a go (see [Roadmap](#roadmap)).
+and adds an upload mode for stereograms from the web app. Both are in the
+repository. Neither is on MakerWorld yet (see [Roadmap](#roadmap)).
 
 - **New first setting**, `Hidden_Picture`: "Text and symbols" (text mode, the
   current behavior, unchanged) or "Uploaded stereogram" (upload mode).
 - **Text mode is the default.** As far as is known, creators can't ship their
   own `default.svg`: MakerWorld uses a built-in placeholder until a user
-  uploads a file, and the platform check records what it does. So the
-  customizer opens in text mode, and upload mode is opt-in. With no upload,
-  upload mode must still render something valid and fast.
+  uploads a file, its logo at the time of the platform check. So the
+  customizer opens in text mode, and upload mode is opt-in.
+- **Without a stereogram**, upload mode builds a small sign that says "UPLOAD A
+  STAREO SVG", so it always renders something valid and fast. It shows the sign
+  when no tone tile has anything in it, or when anything lies in the gaps
+  between tiles, which are empty in every stereogram. That covers no file and
+  ordinary pictures, and should cover MakerWorld's placeholder, which still has
+  to be tried there. It doesn't go by the file's name: no documentation was
+  found on whether MakerWorld keeps the name `default.svg` for an uploaded file,
+  and a wrong guess would replace users' panels.
 - **Upload parameter:** `Stereogram_File = "default.svg";`, the name MakerWorld
   requires. The Benchy sample, `customizer/samples/benchy-atlas.svg`, ships as
   a download (the project site offers it now), not as `default.svg`. The
@@ -205,8 +211,9 @@ only if the check is a go (see [Roadmap](#roadmap)).
   MakerWorld before a user uploads.
 - **Tile extraction:**
   `intersection() { translate([-300*k, 0]) import(Stereogram_File); square([290, 290]); }`
-  This is the only file access. The customizer can't inspect an upload before
-  importing it, so a foreign or hostile SVG yields wrong or missing shapes.
+  This import, and one that checks the gaps between tiles, are the only file
+  access. The customizer can't inspect an upload before importing it, so a
+  foreign or hostile SVG yields the sign, or wrong or missing shapes.
   Containing OpenSCAD's parser and bounding its run time are left to
   MakerWorld's sandbox, as for every model that accepts uploads.
 - **Geometry:**
@@ -220,8 +227,12 @@ only if the check is a go (see [Roadmap](#roadmap)).
 - **Which settings apply in upload mode:**
   - still apply: color count, palette, shading, tint steps, layer height,
     foundation, part export, calibration output;
-  - ignored, grouped visibly as "text mode only": message, symbol, depth,
-    pattern, size, frame and guides.
+  - ignored, and marked "text mode only": message, symbol, depth, pattern,
+    size, frame and guides. The message and symbol stay in the first section,
+    where most users need them, with the mark in their captions. The others are
+    in sections whose names carry it;
+  - refused, with a message that says why: the depth proof, since the file
+    doesn't hold its depth.
 - **Published parameters are permanent.** Never rename or remove a published
   parameter; only add new ones. No MakerWorld documentation was found on what
   happens to users' saved settings when parameters change.
@@ -285,20 +296,19 @@ repository goes public (roadmap item 4).
     closest known match, not a copy. Any `ERROR` or `WARNING` line also fails
     a render, because these builds finish a render after failing to open an
     SVG, even with `--hardwarnings`. Text mode renders every preset and never
-    evaluates `import()`. Until upload mode is built, the upload checks run on
-    the platform check's `spike.scad`, with fixture SVGs passed in with `-D`:
-    `samples/benchy-atlas.svg`, `platform-check/benchy-with-marker.svg` and
-    the edge cases in `fixtures/atlas/`. Once upload mode is built, it must
-    still render something valid and fast with no file, and the same fixture
-    SVGs run through it.
+    evaluates `import()`. Upload mode, and the platform check's `spike.scad`,
+    render fixture SVGs passed in with `-D`: `samples/benchy-atlas.svg`,
+    `platform-check/benchy-with-marker.svg` and the edge cases in
+    `fixtures/atlas/`. Upload mode must also render its sign with no file, the
+    one render where the error about the missing file is expected.
   - geometry: in text mode, per-color `Export_Part` renders check closed
     solids and layer heights, the combined color 3MF must carry the expected
     palette of face colors, and every preset and the largest size parameters
-    must stay within 240 × 235 mm. On `spike.scad`, the platform check's
-    `check_parts.py` checks each part's volume, the footprint, the layer
-    heights and the orientation marker.
-  - render time: the full renders of the customizer and of `spike.scad` with
-    the Benchy SVG are timed and reported in the job summary. Once the
+    must stay within 240 × 235 mm. Upload mode's parts are checked for closed
+    solids, volume, footprint, layer heights and the orientation marker, and
+    the platform check's `check_parts.py` checks the same of `spike.scad`.
+  - render time: the full renders of the customizer in both modes, and of
+    `spike.scad`, with a Benchy SVG as the upload, are timed and reported in the job summary. Once the
     platform check gives real MakerWorld numbers, the check fails when the
     median time passes a set ratio of a reference model known to pass on
     MakerWorld.
@@ -403,23 +413,25 @@ only, since MakerWorld builds its own 3MF from the customizer.
 - **Customizer:** its OpenSCAD tests in `customizer/tests`, which check text
   mode on the customizer's own echo data and meshes: the stereo pairs against
   the Python reference's solver, the inputs, the geometry, every preset, the
-  color 3MF and the snapshot of published parameters. For upload mode, the
-  platform check's `check_parts.py` runs the two Benchy SVGs through
-  `spike.scad` in the pinned OpenSCAD images and checks each part's volume
+  color 3MF and the snapshot of published parameters. For upload mode, they run
+  the two Benchy SVGs and the edge cases in `fixtures/atlas/` through
+  `hidden-message.scad`, and check each part's volume against the SVG's own
+  rectangles, the footprint, the orientation marker, the color 3MF and the
+  level-to-recipe mapping. The platform check's `check_parts.py` runs the two
+  Benchy SVGs through `spike.scad` in the pinned OpenSCAD images and checks each part's volume
   against `fixtures/benchy/parts.json`, the footprint of All, Color 1 and
   Color 5, the layer order, and an asymmetric orientation marker. It also
   renders the edge-case SVGs in `fixtures/atlas/` and checks each one's
-  footprint and volume. Once upload mode is built, conformance tests run
-  fixture SVGs through `hidden-message.scad` the same way and also check the
-  level-to-recipe mapping.
+  footprint and volume.
 - **End to end**, once the app exists: Playwright drives the web app to turn
   the Benchy STL into an SVG, then the customizer render check runs on that
   SVG. It catches any break between the browser and the customizer.
 
 ## Roadmap
 
-As of December 2026, the first three items are done and the fourth is in
-progress. The later items haven't started.
+As of December 2026, the first three items are done, the platform check (item
+5) was a go, and the customizer has its upload mode. The web app hasn't been
+started.
 
 1. **Repository, licensing and docs:** the repository with its README, MIT
    license, `LICENSES/`, `REUSE.toml`, contribution rules with a DCO sign-off,
@@ -431,8 +443,9 @@ progress. The later items haven't started.
    and tests, and the platform check's files in `customizer/`; the lint,
    render, geometry and render-time checks in CI on both pinned images; the
    weekly early warning; and gitleaks and the personal-path grep in the
-   licensing job. Done. Upload mode comes after the platform check (item 5),
-   and is published only if the check is a go (item 6).
+   licensing job. Done. Upload mode came after the platform check (item 5),
+   which was a go. It is built and tested, and is published with the customizer
+   (item 6).
 4. **Going public, with Pages:** make the repository public, with branch
    protection for `main` that requires the CI passed check (which covers the
    DCO sign-off in Commit checks), secret scanning with push protection, and
@@ -451,7 +464,7 @@ progress. The later items haven't started.
    tag. For the Sunset Benchy, the release will carry a copy of the published
    project prepared for the public, with its object names and saved account
    metadata cleaned; this step settles that copy's exact form. Publish the
-   customizer for the first time, with upload mode only if the platform check
+   customizer for the first time, with upload mode, since the platform check
    was a go.
 7. **The web app:**
    1. the solver port, with the parity and guarantee tests;

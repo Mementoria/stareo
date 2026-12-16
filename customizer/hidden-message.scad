@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Hidden Message: a self-contained printable autostereogram customizer.
+// Text mode hides a message or symbol; upload mode builds a stereogram SVG made by Stareo.
 // Part of Stareo: https://github.com/Mementoria/stareo
 // The Start here section is enough for most designs; open the later sections only when needed.
 // Upload this file to MakerWorld's Parametric Model Maker. It needs no libraries or fonts.
@@ -10,13 +11,17 @@
 // for Single-Image Random-Dot Stereograms", IEEE Computer 27(10), 1994.
 
 /* [1. Start here] */
-// Your hidden message. Short phrases work best; lowercase becomes uppercase.
+// Text and symbols (text mode) hides the message below. Uploaded stereogram (upload mode) builds the panel from a Stareo SVG file and ignores every text mode setting.
+Hidden_Picture = "Text and symbols"; // [Text and symbols,Uploaded stereogram]
+// Text mode only: your hidden message. Short phrases work best; lowercase becomes uppercase.
 Message = "HELLO";
-// Optional second line. Leave blank for a single centered line.
+// Text mode only: optional second line. Leave blank for a single centered line.
 Second_Line = "WORLD";
-// Optional symbol on its own line.
+// Text mode only: optional symbol on its own line.
 Symbol = "None"; // [None,Heart,Star,Smile,Lightning,Sun,Moon,Music,Arrow]
-// Number of filament colors, including the shading color when shading is on.
+// Upload mode only: the stereogram SVG file, made by Stareo. Other pictures don't work.
+Stereogram_File = "default.svg";
+// Number of filament colors, including the shading color when shading is on. For an uploaded stereogram with nine tones, choose 5 and leave shading on.
 Color_Count = 2; // [2:1:9]
 // Choose the colors for the pattern. Custom uses the color pickers below; Generated picks colors from Palette Seed.
 Palette = "Forest"; // [Forest,Ocean,Berry,Sunset,Generated,Custom]
@@ -25,7 +30,7 @@ Use_Shading = true;
 // Color of the last filament when shading is on. White is a good starting choice.
 Shading_Color = "#FFFFFF"; // color
 
-/* [2. Size and style] */
+/* [2. Size and style (text mode only)] */
 // Border around the panel. Plain has none.
 Frame = "Rounded"; // [Plain,Square,Rounded,Double line]
 // Width of the patterned area in mm; the panel adds a 4 mm margin on each side.
@@ -38,7 +43,7 @@ Pattern = "Confetti"; // [Confetti,Horizontal flecks,Vertical weave]
 Convergence_Key = "Circles"; // [None,Circles,Diamonds,Crosses,Rings]
 
 /* [3. Prepare to print] */
-// Panel is the stereogram. Print a Calibration coupon first to check your colors. Depth proof shows the hidden shapes plainly, for checking only.
+// Panel is the stereogram. Print a Calibration coupon first to check your colors. Depth proof shows the hidden shapes plainly, for checking only, and works only in text mode.
 Output = "Panel"; // [Panel,Calibration,Depth proof]
 // Set both the first layer height and the layer height in your slicer to this value, and turn off adaptive layer height.
 Layer_Height = 0.24; // [0.12,0.16,0.2,0.24,0.28]
@@ -54,6 +59,8 @@ Color_6 = "#E76A27"; // color
 Color_7 = "#54B7B0"; // color
 Color_8 = "#222831"; // color
 Color_9 = "#FFFFFF"; // color
+// Changes colors only when Palette is Generated.
+Palette_Seed = 23; // [1:1:9999]
 
 /* [5. Advanced: shading] */
 // Used only with shading. Opaque finish adds a tone fully covered by thick shading. Choose Translucent if the colors below still show through thick shading.
@@ -69,7 +76,7 @@ Reference_Patch_Layers = 4; // [2:1:16]
 // Used only by the experimental Match Filter, to compare tones: how strongly one shading layer covers the color below, in percent. An estimate, not a measured filament property.
 Overlay_Preview_Opacity = 38; // [1:1:100]
 
-/* [6. Advanced: lettering, viewing and seeds] */
+/* [6. Advanced: lettering, viewing and pattern (text mode only)] */
 // Letter stroke width in percent. 160 is bold and tested; 100 gives thin strokes.
 Stroke_Width = 160; // [100:10:180]
 // Raised brings the message forward with parallel viewing; cross-eyed viewing sets it back.
@@ -86,8 +93,6 @@ Pixel_Size = 0.96; // [0.8:0.04:1.6]
 Repeat_Spacing = 31.68; // [25:0.5:38]
 // Change this number for a different random pattern. The same number always gives the same pattern.
 Pattern_Seed = 92323; // [1:1:999999]
-// Changes colors only when Palette is Generated.
-Palette_Seed = 23; // [1:1:9999]
 
 /* [7. Advanced: print structure] */
 // Thickness of the solid supporting foundation, in layers.
@@ -97,7 +102,7 @@ Mosaic_Layers = 3; // [2:1:5]
 // Leave at All. Choose one color to export only that color's part, for example from desktop OpenSCAD.
 Export_Part = "All"; // [All,Color 1,Color 2,Color 3,Color 4,Color 5,Color 6,Color 7,Color 8,Color 9]
 
-/* [8. Experimental] */
+/* [8. Experimental (text mode only)] */
 // Leave Off. On recolors the pattern to avoid look-alike colors, but it can create blurry horizontal bands.
 Match_Filter = "Off"; // [Off,On]
 
@@ -106,6 +111,13 @@ $fn = 32;
 _emit_data = false;
 _data_only = false;
 _preview_tone_colors = [];
+
+_upload = Hidden_Picture=="Uploaded stereogram";
+// The stereogram SVG (docs/atlas-format.md) is a row of square tiles: the panel,
+// the trim, then up to 16 tone levels.
+_tile_pitch = 300;
+_tile_window = 290;
+_max_levels = 16;
 
 // Original 5x7 alphabet and 7x7 line-art symbols, stored as queryable bitmaps.
 // text() makes geometry, not a mask that the stereo functions can sample.
@@ -191,9 +203,9 @@ function _line(s) = let(gs=[for(c=_chars(s)) _glyph(c)], offsets=_offsets(gs))
 _symbol = Symbol=="Heart" ? "♥" : Symbol=="Star" ? "★" : Symbol=="Smile" ? "☺" :
  Symbol=="Lightning" ? "⚡" : Symbol=="Sun" ? "☀" : Symbol=="Moon" ? "☾" :
  Symbol=="Music" ? "♪" : Symbol=="Arrow" ? "→" : "";
-_lines = [for(s=[Message,Second_Line,_symbol]) if(len(_chars(s))>0) _line(s)];
-_cols = floor(Field_Width/Pixel_Size);
-_rows = floor(Field_Height/Pixel_Size);
+_lines = _upload ? [] : [for(s=[Message,Second_Line,_symbol]) if(len(_chars(s))>0) _line(s)];
+_cols = _upload ? 0 : floor(Field_Width/Pixel_Size);
+_rows = _upload ? 0 : floor(Field_Height/Pixel_Size);
 _fw = _cols*Pixel_Size;
 _fh = _rows*Pixel_Size;
 _margin = 4;
@@ -227,8 +239,9 @@ _color_h = _layered ? 0 : Mosaic_Layers*Layer_Height;
 // cumulative layer; the shade begins as soon as a chip's last base is complete.
 _overlay_z = _base_h;
 _trim_material = _layered ? _shade_index : 1;
-_max_stack_layers = max(concat([for(r=_recipes) r[0]+r[1]],
- [Frame!="Plain" || Convergence_Key!="None" ? Reference_Patch_Layers : 0]));
+_built_tones = _upload && Output=="Panel" ? min(_tones,_max_levels) : _tones;
+_max_stack_layers = max(concat([for(t=[0:_built_tones-1]) _recipes[t][0]+_recipes[t][1]],
+ [_upload || Frame!="Plain" || Convergence_Key!="None" ? Reference_Patch_Layers : 0]));
 _top_h = _base_h+(_layered ? _max_stack_layers*Layer_Height : _color_h);
 _hue = rands(0,360,1,Palette_Seed)[0];
 _base_palette = Palette=="Custom" ? [Color_1,Color_2,Color_3,Color_4,Color_5,Color_6,Color_7,Color_8,Color_9] :
@@ -339,7 +352,7 @@ function _stereo_row(y) = let(d=_depth_row(y), p=_join([for(x=[0:_cols-1]) x],_p
 function _runs(row,i=0,start=0,out=[]) = i>=len(row) ? concat(out,[[start,len(row),row[start]]]) :
  i==0 || row[i]==row[start] ? _runs(row,i+1,start,out) :
  _runs(row,i+1,i,concat(out,[[start,i,row[start]]]));
-_pattern = Output=="Panel" || _emit_data ? [for(y=[0:_rows-1]) _stereo_row(y)] : [];
+_pattern = !_upload && (Output=="Panel" || _emit_data) ? [for(y=[0:_rows-1]) _stereo_row(y)] : [];
 
 module _outline(w,h,r=0) {
  if(r>0) translate([r,r]) offset(r=r) square([w-2*r,h-2*r]);
@@ -378,8 +391,68 @@ module _pattern_squares(tone) {
  translate([1/32,1/32]) square([run[1]-run[0]-1/16,1-1/16]);
  }
 }
+// Upload mode. These modules hold the only file access, and text mode never reaches them.
+module _tile(k) {
+ intersection() {
+   translate([-_tile_pitch*k,0]) import(file=Stereogram_File);
+   square([_tile_window,_tile_window]);
+ }
+}
+// What the file has in the empty gaps between tiles: nothing, if it is a stereogram.
+module _between_tiles() {
+ intersection() {
+   import(file=Stereogram_File);
+   for(k=[0:_max_levels+1]) translate([_tile_pitch*k+_tile_window+1,0]) square([_tile_pitch-_tile_window-2,_tile_window]);
+ }
+}
+// Covers every tile if the file is a stereogram, and nothing otherwise. Every
+// stereogram has something in a tone level and nothing between its tiles. With
+// no upload, or with another kind of picture, one of the two fails. The offsets
+// reach across the whole row, so any shape at all decides it.
+module _stereogram_area() {
+ reach=_tile_pitch*(_max_levels+4);
+ difference() {
+   offset(delta=2*_tile_window) hull() for(i=[0:_max_levels-1]) _tile(2+i);
+   offset(delta=reach) hull() _between_tiles();
+ }
+}
+module _stereogram_tile(k) { intersection() { _tile(k); _stereogram_area(); } }
+// Stands in for the panel when there is no stereogram. It goes by the file's
+// shapes, not its name, which may stay default.svg after an upload.
+_sign = [for(s=["UPLOAD A","STAREO SVG"]) [for(c=s) _glyph(c)]];
+_sign_cell = 1.6;
+_sign_margin = 4;
+function _sign_x(glyphs,i) = _sum([for(j=[0:1:i-1]) len(glyphs[j][0])+1]);
+_sign_w = max([for(line=_sign) _sign_x(line,len(line))-1])*_sign_cell+2*_sign_margin;
+_sign_h = 17*_sign_cell+2*_sign_margin;
+module _without_stereogram() { difference() { children(); _stereogram_area(); } }
+module _sign_text() {
+ translate([_sign_margin,_sign_margin]) scale([_sign_cell,_sign_cell])
+ for(li=[0:1]) for(i=[0:len(_sign[li])-1]) let(g=_sign[li][i])
+ for(y=[0:6]) for(x=[0:len(g[0])-1]) if(g[y][x]=="1")
+ // Slightly larger than a cell, so cells that meet only at a corner join up.
+ translate([_sign_x(_sign[li],i)+x-1/16,(1-li)*10+6-y-1/16]) square(1+1/8);
+}
+
+// What both modes build: the panel, each tone's chips, and the trim.
+module _panel_shape() {
+ if(_upload) {
+   _stereogram_tile(0);
+   _without_stereogram() square([_sign_w,_sign_h]);
+ } else _outline(_pw,_ph,Frame=="Rounded" || Frame=="Double line" ? 3 : 0);
+}
+module _tone_shape(tone) {
+ if(_upload) for(i=[tone:_tones:_max_levels-1]) _stereogram_tile(2+i);
+ else _pattern_squares(tone);
+}
+module _trim_shape() {
+ if(_upload) {
+   _stereogram_tile(1);
+   _without_stereogram() _sign_text();
+ } else _trim();
+}
 module _material_geometry(m) {
- if(m==0) linear_extrude(_base_h) _outline(_pw,_ph,Frame=="Rounded" || Frame=="Double line" ? 3 : 0);
+ if(m==0) linear_extrude(_base_h) _panel_shape();
  if(_layered) {
    // With the default four foundation layers, Color 2 is layer 5, Color 3 is
    // layer 6, and so on. Later colors sit on all earlier base colors at their
@@ -388,17 +461,17 @@ module _material_geometry(m) {
    // longer share these walls exactly.
    if(m>0 && m<_shade_index)
    for(t=[0:_tones-1]) if(_recipes[t][0]>=m)
-   translate([0,0,_base_h+(m-1)*Layer_Height]) linear_extrude(Layer_Height) _pattern_squares(t);
+   translate([0,0,_base_h+(m-1)*Layer_Height]) linear_extrude(Layer_Height) _tone_shape(t);
    if(m==_shade_index) {
      for(t=[0:_tones-1]) if(_recipes[t][1]>0)
      translate([0,0,_base_h+_recipes[t][0]*Layer_Height])
-     linear_extrude(_recipes[t][1]*Layer_Height) _pattern_squares(t);
-     translate([0,0,_base_h]) linear_extrude(Reference_Patch_Layers*Layer_Height) _trim();
+     linear_extrude(_recipes[t][1]*Layer_Height) _tone_shape(t);
+     translate([0,0,_base_h]) linear_extrude(Reference_Patch_Layers*Layer_Height) _trim_shape();
    }
  } else {
    for(t=[0:_tones-1]) if(_recipes[t][0]==m)
-   translate([0,0,_base_h]) linear_extrude(_color_h) _pattern_squares(t);
-   if(m==_trim_material) translate([0,0,_base_h]) linear_extrude(_color_h) _trim();
+   translate([0,0,_base_h]) linear_extrude(_color_h) _tone_shape(t);
+   if(m==_trim_material) translate([0,0,_base_h]) linear_extrude(_color_h) _trim_shape();
  }
 }
 function _selected(m) = Export_Part=="All" || Export_Part==str("Color ",m+1);
@@ -430,6 +503,8 @@ module depth_proof() {
  translate([x*Pixel_Size,(_rows-y-1)*Pixel_Size,0]) cube([Pixel_Size,Pixel_Size,Layer_Height]);
 }
 
+assert(_upload || Hidden_Picture=="Text and symbols","Choose Text and symbols or Uploaded stereogram.");
+assert(!_upload || Output!="Depth proof","Depth proof works only with text and symbols: an uploaded stereogram doesn't include its depth.");
 assert(is_bool(Use_Shading),"Use Shading must be true or false.");
 assert(Overlay_Finish=="Opaque finish" || Overlay_Finish=="Translucent","Choose Opaque finish or Translucent.");
 assert(Tint_Steps==floor(Tint_Steps) && Tint_Steps>=0 && Tint_Steps<=3,"Choose 0-3 tint steps.");
@@ -452,15 +527,15 @@ assert(Reference_Patch_Layers==floor(Reference_Patch_Layers) && Reference_Patch_
 assert(Overlay_Preview_Opacity>=1 && Overlay_Preview_Opacity<=100,"Preview opacity must be 1-100 percent.");
 assert(Mosaic_Layers==floor(Mosaic_Layers) && Mosaic_Layers>=2 && Mosaic_Layers<=5,"Mosaic needs 2-5 whole layers.");
 assert(!_layered || Reference_Patch_Layers>max(concat([0],_tint_layers)),"Reference patch must be thicker than every tint; increase Reference Patch Layers or reduce tint steps/thickness.");
-assert(Output=="Calibration" || (len(_lines)>0 && _sum([for(line=_lines) len([for(g=line[0]) for(row=g) for(c=row) if(c=="1") 1])])>0),"Enter a message or choose a symbol.");
-assert(Output=="Calibration" || _glyph_scale>=2*Pixel_Size,"Message is too long for clear stereo lettering. Shorten it, split it into two lines, enlarge the panel, or use a smaller pixel size.");
+assert(_upload || Output=="Calibration" || (len(_lines)>0 && _sum([for(line=_lines) len([for(g=line[0]) for(row=g) for(c=row) if(c=="1") 1])])>0),"Enter a message or choose a symbol.");
+assert(_upload || Output=="Calibration" || _glyph_scale>=2*Pixel_Size,"Message is too long for clear stereo lettering. Shorten it, split it into two lines, enlarge the panel, or use a smaller pixel size.");
 
 echo(str("PRINT: ",_physical_count," physical filaments; ",_tones," tones; ",
  _layered ? (_bases==1 ? "one change to the shading color" : "base colors stacked one layer each, shading on top") : "solid colors side by side",
  "; layer height ",Layer_Height," mm; foundation ends at Z=",_base_h," mm",
  _layered ? str("; first shading layer ",Foundation_Layers+1) : str("; color band ends at Z=",_base_h+_color_h," mm"),
  "; maximum height ",_top_h," mm",
- "; guide separation ",_repeat," mm."));
+ _upload ? "." : str("; guide separation ",_repeat," mm.")));
 if(_emit_data) {
  echo(META=[_cols,_rows,Pixel_Size,_pw,_ph,_margin,_footer,_base_h,_top_h,_repeat,_layered,
  [for(r=_recipes) r[1]],_palette,_tones,_depth,_glyph_scale,Stroke_Width,
@@ -468,7 +543,7 @@ if(_emit_data) {
  [for(m=[0:_physical_count-1]) str("Color ",m+1)],_trim_color]);
  // PAIRS lists the [left, right] cells that _pairs links in each row, so the
  // tests can compare them with the Python reference's solver.
- for(y=[0:_rows-1]) let(d=_depth_row(y)) {
+ if(!_upload) for(y=[0:_rows-1]) let(d=_depth_row(y)) {
    echo(ROW=[y,_pattern[y]]); echo(DEPTH=[y,d]); echo(PAIRS=[y,_pairs(d,y)]);
  }
 }

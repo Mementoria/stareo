@@ -55,6 +55,27 @@ def test_an_unknown_preset_is_refused_before_openscad_runs(tmp_path):
         run_openscad(str(tmp_path / 'missing'), tmp_path / 'out.echo', preset='Heart - two colors')
 
 
+@pytest.mark.parametrize(('log', 'missing_upload', 'problem'), [
+    ("ERROR: Can't open file '/customizer/default.svg', import() at line 9", True, None),
+    ("WARNING: Can't open file '/customizer/default.svg', import() at line 9", True, None),
+    ("ERROR: Can't open file '/customizer/default.svg', import() at line 9", False, 'default.svg'),
+    ("ERROR: Can't open file '/customizer/other.svg', import() at line 9", True, 'did not report'),
+    ('Top level object is a 3D object', True, 'did not report a missing upload'),
+    ("ERROR: Can't open file '/customizer/default.svg', import() at line 9\nWARNING: Other", True, 'Other'),
+], ids=['error', 'warning', 'not-expected', 'another-file', 'not-missing', 'another-warning'])
+def test_only_an_expected_missing_upload_is_accepted(tmp_path, log, missing_upload, problem):
+    executable = tmp_path / 'openscad'
+    executable.write_text('#!/bin/sh\n[ "$1" = --help ] && { echo " --backend arg"; exit; }\n'
+                          f'cat <<\'END\'\n{log}\nEND\ntouch out.stl\n')
+    executable.chmod(0o755)
+    output = tmp_path / 'out.stl'
+    if problem is None:
+        assert log in run_openscad(str(executable), output, missing_upload=missing_upload)
+    else:
+        with pytest.raises(OpenSCADError, match=problem):
+            run_openscad(str(executable), output, missing_upload=missing_upload)
+
+
 def test_parameters_are_passed_as_openscad_values():
     assert define({'Message': 'I ♥ YOU', 'Use_Shading': True, 'Depth_Strength': .3,
                    '_preview_tone_colors': ('#3F8E43', '#F6F6F0')}) == [
