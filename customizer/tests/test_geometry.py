@@ -175,6 +175,7 @@ def test_maximum_material_export_stacks_and_calibration(customizer, params, cali
 def test_depth_proof_shows_the_hidden_mask(customizer):
     data = customizer.data()
     metrics = mesh_metrics(customizer.stl(DEPTH_PROOF))
+    assert metrics['bad_edges'] == 0
     cell = data['pixel_mm']
     assert metrics['volume_mm3'] == pytest.approx(np.count_nonzero(data['mask']) * cell * cell * LAYER,
                                                   rel=1e-6)
