@@ -60,10 +60,12 @@ def test_an_unknown_preset_is_refused_before_openscad_runs(tmp_path):
     ("WARNING: Can't open file '/customizer/default.svg', import() at line 9", True, None),
     ("ERROR: Can't open file '/o'brien/default.svg', import() at line 9", True, None),
     ("ERROR: Can't open file '/customizer/default.svg', import() at line 9", False, 'default.svg'),
+    ("ERROR: Can't open file 'default.svg', import() at line 9", True, None),
     ("ERROR: Can't open file '/customizer/other.svg', import() at line 9", True, 'did not report'),
+    ("ERROR: Can't open file '/customizer/not-default.svg', import() at line 9", True, 'did not report'),
     ('Top level object is a 3D object', True, 'did not report a missing upload'),
     ("ERROR: Can't open file '/customizer/default.svg', import() at line 9\nWARNING: Other", True, 'Other'),
-], ids=['error', 'warning', 'quote-in-path', 'not-expected', 'another-file', 'not-missing', 'another-warning'])
+], ids=['error', 'warning', 'quote-in-path', 'not-expected', 'no-folder', 'another-file', 'longer-name', 'not-missing', 'another-warning'])
 def test_only_an_expected_missing_upload_is_accepted(tmp_path, log, missing_upload, problem):
     executable = tmp_path / 'openscad'
     executable.write_text('#!/bin/sh\n[ "$1" = --help ] && { echo " --backend arg"; exit; }\n'
