@@ -2,9 +2,8 @@
 
 The pipeline behind Stareo's printed stereograms. It solves the stereogram
 rows, builds print files and Bambu Studio projects, writes the stereogram SVG
-for the customizer's planned upload mode, and generates the shared test
-fixtures. The customizer, and the web app once it is built, are meant to match
-it.
+for the customizer's upload mode, and generates the shared test fixtures. The
+customizer, and the web app once it is built, are meant to match it.
 
 ## Install
 

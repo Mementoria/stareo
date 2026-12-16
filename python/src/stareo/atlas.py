@@ -150,10 +150,10 @@ def read_metadata(path: Path) -> dict:
 
 
 def part_volumes(path: Path) -> list[float]:
-    """Each color part's volume in mm³, as an upload-mode customizer builds it from the rectangles.
+    """Each color part's volume in mm³, as the platform check's `spike.scad` builds it from the rectangles.
 
-    The platform check's `spike.scad` builds the parts this way today, and
-    `hidden-message.scad` will once its upload mode is added.
+    `hidden-message.scad` in upload mode builds its parts the same way, but its
+    recipes are in another order and follow its color settings.
 
     Color 1 is the green foundation, 4 layers under the panel. Colors 2 to 4
     are red, orange and yellow, one layer under every tone level whose base

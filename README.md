@@ -7,10 +7,10 @@ Stareo turns a 3D model into a flat, multicolor panel that you can 3D print. The
 Stareo is planned as three parts that share one SVG format. Two of them are in this repository so far:
 
 - **Web app** (`web/`): will make a stereogram SVG from a 3D model in your browser. It is designed to work without uploading your models or images anywhere. It will be published at <https://mementoria.github.io/stareo/>.
-- **MakerWorld customizer** (`customizer/`): an OpenSCAD model for MakerWorld's Parametric Model Maker. It hides text and symbols in a printable multicolor panel, and a planned upload mode will build the panel from the web app's SVG. See [customizer/README.md](customizer/README.md).
+- **MakerWorld customizer** (`customizer/`): an OpenSCAD model for MakerWorld's Parametric Model Maker. It hides text and symbols in a printable multicolor panel, or builds the panel from an uploaded stereogram SVG, which the web app will make. See [customizer/README.md](customizer/README.md).
 - **Python reference** (`python/`): the reference pipeline that the other two are meant to match. It rebuilds the printed designs and writes the sample stereogram SVG. See [python/README.md](python/README.md).
 
-**Status:** early setup. The Python reference and the customizer's text mode are in place, with their tests running in CI. Upload mode follows the [platform check](docs/platform-check.md) on MakerWorld. The web app isn't built yet: for now, its address holds a first page that offers the sample stereogram SVG and links to the [Sunset Benchy listing on MakerWorld](https://makerworld.com/en/models/3348336) and to this repository.
+**Status:** early setup. The Python reference and the customizer are in place, with their tests running in CI. The customizer isn't on MakerWorld yet. The web app isn't built yet: for now, its address holds a first page that offers the sample stereogram SVG and links to the [Sunset Benchy listing on MakerWorld](https://makerworld.com/en/models/3348336) and to this repository.
 
 ## Licenses
 

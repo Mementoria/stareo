@@ -2,9 +2,11 @@
   "fileFormatVersion": "1",
   "parameterSets": {
     "Hello world: two colors with shading": {
+      "Hidden_Picture": "Text and symbols",
       "Message": "HELLO",
       "Second_Line": "WORLD",
       "Symbol": "None",
+      "Stereogram_File": "default.svg",
       "Color_Count": "2",
       "Palette": "Forest",
       "Use_Shading": "true",
@@ -46,9 +48,11 @@
       "Match_Filter": "Off"
     },
     "Heart: two colors with shading": {
+      "Hidden_Picture": "Text and symbols",
       "Message": "",
       "Second_Line": "",
       "Symbol": "Heart",
+      "Stereogram_File": "default.svg",
       "Color_Count": "2",
       "Palette": "Berry",
       "Use_Shading": "true",
@@ -90,9 +94,11 @@
       "Match_Filter": "Off"
     },
     "Ocean: four solid colors": {
+      "Hidden_Picture": "Text and symbols",
       "Message": "DEEP",
       "Second_Line": "BLUE",
       "Symbol": "None",
+      "Stereogram_File": "default.svg",
       "Color_Count": "4",
       "Palette": "Ocean",
       "Use_Shading": "false",
@@ -134,9 +140,11 @@
       "Match_Filter": "Off"
     },
     "Hello world: two colors, two tones": {
+      "Hidden_Picture": "Text and symbols",
       "Message": "HELLO",
       "Second_Line": "WORLD",
       "Symbol": "None",
+      "Stereogram_File": "default.svg",
       "Color_Count": "2",
       "Palette": "Forest",
       "Use_Shading": "true",
@@ -178,9 +186,11 @@
       "Match_Filter": "Off"
     },
     "Calibration: two colors with shading": {
+      "Hidden_Picture": "Text and symbols",
       "Message": "HELLO",
       "Second_Line": "WORLD",
       "Symbol": "None",
+      "Stereogram_File": "default.svg",
       "Color_Count": "2",
       "Palette": "Forest",
       "Use_Shading": "true",
@@ -222,9 +232,11 @@
       "Match_Filter": "Off"
     },
     "Nine tones: five colors with shading": {
+      "Hidden_Picture": "Text and symbols",
       "Message": "HELLO",
       "Second_Line": "WORLD",
       "Symbol": "None",
+      "Stereogram_File": "default.svg",
       "Color_Count": "5",
       "Palette": "Custom",
       "Use_Shading": "true",
@@ -266,9 +278,11 @@
       "Match_Filter": "Off"
     },
     "Nine solid colors": {
+      "Hidden_Picture": "Text and symbols",
       "Message": "HELLO",
       "Second_Line": "WORLD",
       "Symbol": "None",
+      "Stereogram_File": "default.svg",
       "Color_Count": "9",
       "Palette": "Forest",
       "Use_Shading": "false",
@@ -310,9 +324,11 @@
       "Match_Filter": "Off"
     },
     "Seventeen tones: nine colors with shading": {
+      "Hidden_Picture": "Text and symbols",
       "Message": "HELLO",
       "Second_Line": "WORLD",
       "Symbol": "None",
+      "Stereogram_File": "default.svg",
       "Color_Count": "9",
       "Palette": "Forest",
       "Use_Shading": "true",
@@ -354,9 +370,11 @@
       "Match_Filter": "Off"
     },
     "Translucent: two colors with shading": {
+      "Hidden_Picture": "Text and symbols",
       "Message": "HELLO",
       "Second_Line": "WORLD",
       "Symbol": "None",
+      "Stereogram_File": "default.svg",
       "Color_Count": "2",
       "Palette": "Forest",
       "Use_Shading": "true",
