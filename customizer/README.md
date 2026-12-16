@@ -112,7 +112,7 @@ Every render and echo export in the tests uses the same hard flags as CI,
 --check-parameter-ranges=true`, and never the lazy-union feature. Any `ERROR`
 or `WARNING` line in OpenSCAD's output also fails it, except the line about the
 missing `default.svg` when a test renders upload mode with no file. A full run
-starts about 250 OpenSCAD jobs in parallel and takes about three minutes on four
+starts about 290 OpenSCAD jobs in parallel and takes about three minutes on four
 cores.
 
 The tests check:

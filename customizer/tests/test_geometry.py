@@ -58,6 +58,22 @@ def test_stacked_chips_share_exact_outlines_at_default_pixel_size(customizer):
     assert mesh_metrics(customizer.stl(STACKED))['bad_edges'] == 0
 
 
+# Heights that are multiples of 0.16 or 0.2 mm don't add up exactly in floating point.
+LAYER_HEIGHTS = [{**SMALL, 'Color_Count': count, 'Layer_Height': height, 'Foundation_Layers': foundation,
+                  'Output': output}
+                 for height, foundation in ((.12, 3), (.16, 4), (.16, 6), (.2, 3), (.2, 4), (.2, 6), (.28, 5))
+                 for count in (5, 9) for output in ('Panel', 'Calibration')]
+
+
+@prefetch(*map(render, LAYER_HEIGHTS))
+def test_parts_meet_exactly_at_every_layer_height(customizer):
+    for params in LAYER_HEIGHTS:
+        path = customizer.stl(params)
+        assert mesh_metrics(path)['bad_edges'] == 0, params
+        layers = read_stl(path)[0][:, 2] / params['Layer_Height']
+        assert np.allclose(layers, np.round(layers), atol=1e-4), params
+
+
 @prefetch(echo(FIVE_CALIBRATION), *map(render, FIVE_PARTS))
 def test_five_color_shaded_chips_follow_sequential_print_schedule(customizer):
     data = customizer.data(FIVE_CALIBRATION)
