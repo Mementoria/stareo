@@ -411,7 +411,7 @@ class EdgeCaseFiles(unittest.TestCase):
     They test the import, not MakerWorld's limits or all sixteen levels:
     spike.scad knows nine tone levels, so it leaves out levels 9 to 15 of
     sixteen-levels.svg, and so does recipe_volumes. largest-panel.svg is
-    290 mm square, larger than the 240 x 235 mm the customizer keeps to.
+    290 mm square, larger than the 240 x 235 mm the customizer's text mode keeps to.
     """
 
     def test_each_file_renders_at_the_origin_with_its_recipe_volume(self) -> None:

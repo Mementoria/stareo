@@ -57,7 +57,9 @@ The frame band is not a shape. It is the foundation color showing around the
 picture, as on the printed Benchy.
 
 A file with *T* tone levels has 2 + *T* tiles and the same number of groups.
-A tile with nothing in it still has its group, written empty.
+A tile with nothing in it still has its group, written empty. A picture always
+fills at least one tone tile, and the customizer takes a file with no tone
+rectangle at all for [no stereogram](#how-the-customizer-reads-the-file).
 
 ## Panel placement
 
@@ -242,11 +244,11 @@ same way.
   file, its logo at the time of the platform check. So the customizer opens in
   text mode, and upload mode is opt-in. The Benchy sample,
   `customizer/samples/benchy-atlas.svg`, ships as a download.
-- **No stereogram.** Every file in this format has something in a tone tile, and
-  nothing in the 10 mm gaps between tiles. When tiles 2 to 17 are all empty, or
-  a gap isn't, the customizer ignores the file and builds a small sign that says
-  "UPLOAD A STAREO SVG". That covers no file and ordinary pictures, small or
-  wide. It doesn't go by the file's name, since MakerWorld may keep the name
+- **No stereogram.** A stereogram has its panel at tile 0's corner, something in
+  a tone tile and nothing outside its tiles, give or take 0.01 mm. When any of
+  these fails, the customizer ignores the file and builds a small sign that says
+  "UPLOAD A STAREO SVG". That covers no file and almost any ordinary picture. It
+  doesn't go by the file's name, since MakerWorld may keep the name
   `default.svg` for an uploaded file.
 - **Tile extraction.** Each tile is cut out of the import with the 290 mm
   window:
@@ -260,16 +262,18 @@ same way.
   }
   ```
 
-  The file is read only through this import and the one that checks the gaps
-  between tiles. OpenSCAD can't read `<desc>`, so the customizer relies only on
-  the fixed constants above.
+  The file is read only through this import and the one that checks for shapes
+  outside the tiles. OpenSCAD can't read `<desc>`, so the customizer relies
+  only on the fixed constants above.
 - **Geometry.** Tile 0 becomes the Color 1 foundation. Tile 1 uses the trim
   recipe. Tone level *i*, in tile 2 + *i*, uses recipe *i* mod *T*, where *T*
   is the number of recipes the color settings produce. The recipes' order is
-  the customizer's own, and differs from `spike.scad`'s. Both copies of a pair
-  share a tone level, so pairs keep matching colors; merging levels only
-  lengthens runs. Each color becomes a filament, and `color()` stays outside
-  boolean operations.
+  the customizer's own, and differs from `spike.scad`'s: Color 1, the opaque
+  shade, the other plain colors, then each tint in turn. So a file with fewer
+  levels than recipes still uses as many of the chosen colors as it can. Both
+  copies of a pair share a tone level, so pairs keep matching colors; merging
+  levels only lengthens runs. Each color becomes a filament, and `color()`
+  stays outside boolean operations.
 
 ## Worked example: the Benchy
 
@@ -328,9 +332,9 @@ validator will make this check before the download.
 ## Accepted risk
 
 The customizer can't inspect an upload before importing it. A foreign or
-hostile SVG yields wrong or missing shapes. Containing OpenSCAD's parser and
-bounding its run time are the job of MakerWorld's sandbox, as for every model
-that accepts uploads.
+hostile SVG yields the "UPLOAD A STAREO SVG" sign, or wrong or missing shapes.
+Containing OpenSCAD's parser and bounding its run time are the job of
+MakerWorld's sandbox, as for every model that accepts uploads.
 
 ## Platform corrections
 

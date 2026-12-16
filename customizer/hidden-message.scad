@@ -19,9 +19,9 @@ Message = "HELLO";
 Second_Line = "WORLD";
 // Text mode only: optional symbol on its own line.
 Symbol = "None"; // [None,Heart,Star,Smile,Lightning,Sun,Moon,Music,Arrow]
-// Upload mode only: the stereogram SVG file, made by Stareo. Other pictures don't work.
+// Upload mode only: the stereogram SVG file, made by Stareo. Other pictures don't work. The panel keeps the size it has in the file.
 Stereogram_File = "default.svg";
-// Number of filament colors, including the shading color when shading is on. For an uploaded stereogram with nine tones, choose 5 and leave shading on.
+// Number of filament colors, including the shading color when shading is on. For an uploaded stereogram with nine tones, 5 with shading on shows them all.
 Color_Count = 2; // [2:1:9]
 // Choose the colors for the pattern. Custom uses the color pickers below; Generated picks colors from Palette Seed.
 Palette = "Forest"; // [Forest,Ocean,Berry,Sunset,Generated,Custom]
@@ -65,7 +65,7 @@ Palette_Seed = 23; // [1:1:9999]
 /* [5. Advanced: shading] */
 // Used only with shading. Opaque finish adds a tone fully covered by thick shading. Choose Translucent if the colors below still show through thick shading.
 Overlay_Finish = "Opaque finish"; // [Opaque finish,Translucent]
-// How many tints, or shading thicknesses, each base color gets. 1 is a good start; more need a calibration print.
+// How many tints, or shading thicknesses, each base color gets. 1 is a good start; more need a calibration print. An uploaded stereogram uses the plain colors first, then tints for the tones it has left.
 Tint_Steps = 1; // [0:1:3]
 // Layers in the first tint.
 Tint_First_Layers = 1; // [1:1:4]
@@ -73,7 +73,7 @@ Tint_First_Layers = 1; // [1:1:4]
 Tint_Layer_Increment = 1; // [1:1:4]
 // Used only with shading: layers in the fully covered shading tone, the frame and the guides. Must be more than every tint.
 Reference_Patch_Layers = 4; // [2:1:16]
-// Used only by the experimental Match Filter, to compare tones: how strongly one shading layer covers the color below, in percent. An estimate, not a measured filament property.
+// Text mode only: used by the experimental Match Filter, to compare tones: how strongly one shading layer covers the color below, in percent. An estimate, not a measured filament property.
 Overlay_Preview_Opacity = 38; // [1:1:100]
 
 /* [6. Advanced: lettering, viewing and pattern (text mode only)] */
@@ -227,11 +227,15 @@ _shade_index = _layered ? _physical_count-1 : -1;
 _tint_layers = [for(i=[0:2]) if(i<Tint_Steps) Tint_First_Layers+i*Tint_Layer_Increment];
 // Recipe: [underlying material index, overlay layers, opaque shade reference].
 // The shade reference comes right after the first solid color. Tone numbers,
-// and so the patterns, depend on this order.
+// and so the text patterns, depend on this order. Text mode lists each color
+// with its tints. An upload has a set number of tone levels, often fewer than
+// the tones here, so upload mode lists every color before any tint: otherwise
+// the last colors would go unused.
+function _recipe(b,s) = [b,s==0 ? 0 : _tint_layers[s-1],false];
 _recipes = !_layered ? [for(m=[0:_physical_count-1]) [m,0,false]] : concat(
  [[0,0,false]], Overlay_Finish=="Opaque finish" ? [[0,Reference_Patch_Layers,true]] : [],
- [for(b=[0:_bases-1]) for(s=[0:Tint_Steps]) if(b>0 || s>0)
- [b,s==0 ? 0 : _tint_layers[s-1],false]]);
+ _upload ? [for(s=[0:Tint_Steps]) for(b=[0:_bases-1]) if(b>0 || s>0) _recipe(b,s)] :
+ [for(b=[0:_bases-1]) for(s=[0:Tint_Steps]) if(b>0 || s>0) _recipe(b,s)]);
 _tones = len(_recipes);
 _base_h = Foundation_Layers*Layer_Height;
 _color_h = _layered ? 0 : Mosaic_Layers*Layer_Height;
@@ -241,7 +245,7 @@ _overlay_z = _base_h;
 _trim_material = _layered ? _shade_index : 1;
 _built_tones = _upload && Output=="Panel" ? min(_tones,_max_levels) : _tones;
 _max_stack_layers = max(concat([for(t=[0:_built_tones-1]) _recipes[t][0]+_recipes[t][1]],
- [_upload || Frame!="Plain" || Convergence_Key!="None" ? Reference_Patch_Layers : 0]));
+ [(_upload ? Output=="Panel" : Frame!="Plain" || Convergence_Key!="None") ? Reference_Patch_Layers : 0]));
 _top_h = _base_h+(_layered ? _max_stack_layers*Layer_Height : _color_h);
 _hue = rands(0,360,1,Palette_Seed)[0];
 _base_palette = Palette=="Custom" ? [Color_1,Color_2,Color_3,Color_4,Color_5,Color_6,Color_7,Color_8,Color_9] :
@@ -398,22 +402,26 @@ module _tile(k) {
    square([_tile_window,_tile_window]);
  }
 }
-// What the file has in the empty gaps between tiles: nothing, if it is a stereogram.
-module _between_tiles() {
- intersection() {
+// What the file has outside its tiles, allowing 0.01 mm for rounding.
+module _outside_tiles() {
+ difference() {
    import(file=Stereogram_File);
-   for(k=[0:_max_levels+1]) translate([_tile_pitch*k+_tile_window+1,0]) square([_tile_pitch-_tile_window-2,_tile_window]);
+   for(k=[0:_max_levels+1]) translate([_tile_pitch*k-.01,-.01]) square(_tile_window+.02);
  }
 }
 // Covers every tile if the file is a stereogram, and nothing otherwise. Every
-// stereogram has something in a tone level and nothing between its tiles. With
-// no upload, or with another kind of picture, one of the two fails. The offsets
-// reach across the whole row, so any shape at all decides it.
+// stereogram has its panel at the first tile's corner, something in a tone
+// level and nothing outside its tiles. No upload, or another kind of picture,
+// fails at least one of these. Each offset reaches far past the tiles, so any
+// shape at all decides its part.
 module _stereogram_area() {
- reach=_tile_pitch*(_max_levels+4);
+ reach=100000;
  difference() {
-   offset(delta=2*_tile_window) hull() for(i=[0:_max_levels-1]) _tile(2+i);
-   offset(delta=reach) hull() _between_tiles();
+   intersection() {
+     offset(delta=reach) hull() intersection() { _tile(0); square(.5); }
+     offset(delta=reach) hull() for(i=[0:_max_levels-1]) _tile(2+i);
+   }
+   offset(delta=reach) hull() _outside_tiles();
  }
 }
 module _stereogram_tile(k) { intersection() { _tile(k); _stereogram_area(); } }
@@ -530,7 +538,7 @@ assert(!_layered || Reference_Patch_Layers>max(concat([0],_tint_layers)),"Refere
 assert(_upload || Output=="Calibration" || (len(_lines)>0 && _sum([for(line=_lines) len([for(g=line[0]) for(row=g) for(c=row) if(c=="1") 1])])>0),"Enter a message or choose a symbol.");
 assert(_upload || Output=="Calibration" || _glyph_scale>=2*Pixel_Size,"Message is too long for clear stereo lettering. Shorten it, split it into two lines, enlarge the panel, or use a smaller pixel size.");
 
-echo(str("PRINT: ",_physical_count," physical filaments; ",_tones," tones; ",
+echo(str("PRINT: ",_physical_count," physical filaments; ",_upload ? "up to " : "",_built_tones," tones; ",
  _layered ? (_bases==1 ? "one change to the shading color" : "base colors stacked one layer each, shading on top") : "solid colors side by side",
  "; layer height ",Layer_Height," mm; foundation ends at Z=",_base_h," mm",
  _layered ? str("; first shading layer ",Foundation_Layers+1) : str("; color band ends at Z=",_base_h+_color_h," mm"),
