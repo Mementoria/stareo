@@ -509,8 +509,10 @@ module calibration() {
 }
 module depth_proof() {
  // Deliberately reveals the mask; this is a diagnostic, not a stereogram print.
+ // Whole-number cells, scaled together, share exact edges and join into one solid.
+ linear_extrude(_layer) scale([Pixel_Size,Pixel_Size])
  for(y=[0:_rows-1]) for(x=[0:_cols-1]) if(_mask((x+.5)*Pixel_Size,(y+.5)*Pixel_Size))
- translate([x*Pixel_Size,(_rows-y-1)*Pixel_Size,0]) cube([Pixel_Size,Pixel_Size,_layer]);
+ translate([x,_rows-y-1]) square(1);
 }
 
 assert(_upload || Hidden_Picture=="Text and symbols","Choose Text and symbols or Uploaded stereogram.");
