@@ -47,6 +47,11 @@ MISSING_UPLOAD = re.compile(r"^(?:ERROR|WARNING): Can't open file '[^\n]*\bdefau
 HOW_TO_SET = ('Install OpenSCAD, or set the OPENSCAD environment variable to an openscad '
               'executable. To use a Docker image, set OPENSCAD to customizer/tools/openscad-docker '
               'and OPENSCAD_IMAGE to an image pinned by digest.')
+# Every OpenSCAD launch gets this copy. pytest changes PYTEST_CURRENT_TEST in
+# os.environ during every test, while other threads launch jobs. On Linux a
+# launch reads the environment while those threads still run, so with the live
+# one it can fail with "OSError: [Errno 14] Bad address".
+ENVIRONMENT = dict(os.environ)
 
 # The fields of the customizer's META echo, in order.
 META_FIELDS = ('columns', 'rows', 'pixel_mm', 'width_mm', 'height_mm', 'margin_mm',
@@ -113,7 +118,7 @@ def manifold_flag(executable: str) -> str:
     # read-write, so it refuses the temporary folder itself.
     with tempfile.TemporaryDirectory() as folder:
         result = subprocess.run([executable, '--help'], capture_output=True, text=True, timeout=120,
-                                check=False, cwd=folder)
+                                check=False, cwd=folder, env=ENVIRONMENT)
     output = (result.stdout + result.stderr).strip()
     if result.returncode:
         raise OpenSCADError(f'{executable} --help failed with exit status {result.returncode}. '
@@ -157,7 +162,8 @@ def run_openscad(executable: str, output: Path, params: Mapping[str, Any] | None
     command.append(str(SCAD))
     try:
         result = subprocess.run(command, capture_output=True, text=True, encoding='utf-8',
-                                errors='replace', timeout=TIMEOUT_S, check=False, cwd=output.parent)
+                                errors='replace', timeout=TIMEOUT_S, check=False, cwd=output.parent,
+                                env=ENVIRONMENT)
     except subprocess.TimeoutExpired as error:
         raise OpenSCADError(f'OpenSCAD took more than {TIMEOUT_S} s: {command[1:]}') from error
     log = result.stdout + result.stderr

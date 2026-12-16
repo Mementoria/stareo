@@ -77,6 +77,18 @@ def test_only_an_expected_missing_upload_is_accepted(tmp_path, log, missing_uplo
             run_openscad(str(executable), output, missing_upload=missing_upload)
 
 
+def test_openscad_gets_the_environment_the_tests_started_with(tmp_path, monkeypatch):
+    # pytest changes os.environ during every test, and a launch from another
+    # thread at that moment can fail, so no launch may read it.
+    monkeypatch.setenv('SET_DURING_A_TEST', 'yes')
+    executable = tmp_path / 'openscad'
+    executable.write_text('#!/bin/sh\n[ "$SET_DURING_A_TEST" ] && { echo "read the live environment"; exit 1; }\n'
+                          'echo "--backend arg"\ntouch out.stl\n')
+    executable.chmod(0o755)
+    assert manifold_flag(str(executable)) == '--backend=Manifold'
+    assert run_openscad(str(executable), tmp_path / 'out.stl') == '--backend arg\n'
+
+
 def test_parameters_are_passed_as_openscad_values():
     assert define({'Message': 'I ♥ YOU', 'Use_Shading': True, 'Depth_Strength': .3,
                    '_preview_tone_colors': ('#3F8E43', '#F6F6F0')}) == [
